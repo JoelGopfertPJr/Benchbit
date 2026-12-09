@@ -1,0 +1,45 @@
+{
+  "app": { "tagline": "Plan, run and document tests for business systems" },
+  "common": {
+    "save": "Save", "cancel": "Cancel", "create": "Create", "loading": "Loading…",
+    "name": "Name", "description": "Description", "optional": "optional", "error": "Something went wrong",
+    "edit": "Edit", "delete": "Delete", "confirmDelete": "Delete \"{{name}}\" and everything inside it?",
+    "startDate": "Start", "endDate": "End", "noDescription": "No description."
+  },
+  "auth": {
+    "signIn": "Sign in", "signUp": "Create account", "signOut": "Sign out",
+    "email": "Email", "password": "Password", "fullName": "Full name",
+    "noAccount": "No account yet?", "haveAccount": "Already have an account?",
+    "checkEmail": "Account created. Confirm your email with the link we sent, then sign in.",
+    "invalid": "Invalid email or password."
+  },
+  "onboarding": {
+    "title": "Create your company",
+    "text": "BenchBit organises tests by company. Each company only sees its own data. You will be the administrator.",
+    "orgName": "Company name"
+  },
+  "roles": { "org_admin": "Administrator", "test_manager": "Test manager", "tester": "Tester", "viewer": "Viewer" },
+  "nav": {
+    "home": "Home", "projects": "Test projects", "newProject": "New project",
+    "library": "Test library", "members": "Members", "noProjects": "No projects yet.",
+    "unassignedScenarios": "Scenarios without cycle"
+  },
+  "entity": {
+    "project": "Test project", "cycle": "Test cycle", "scenario": "Test scenario",
+    "newCycle": "New cycle", "newScenario": "New scenario",
+    "cycles": "Cycles", "scenarios": "Scenarios", "tests": "Tests",
+    "noCycles": "This project has no cycles yet.", "noScenarios": "No scenarios yet.",
+    "cycleOptional": "Cycle (optional)", "noCycle": "No cycle",
+    "testsComing": "The test library, steps and execution arrive in step 2."
+  },
+  "home": {
+    "welcome": "Welcome to BenchBit",
+    "intro": "Start by creating a test project. Inside it you can organise cycles and scenarios; tests and their steps arrive in the next step.",
+    "projects": "Projects", "cycles": "Cycles", "scenarios": "Scenarios"
+  },
+  "members": {
+    "title": "Company members", "role": "Role", "you": "you",
+    "inviteSoon": "Inviting members by email arrives in step 2, together with test hand-off by email."
+  },
+  "lang": { "pt": "Português", "en": "English" }
+}

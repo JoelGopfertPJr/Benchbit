@@ -1,0 +1,45 @@
+{
+  "app": { "tagline": "Planear, executar e documentar testes de sistemas de gestão" },
+  "common": {
+    "save": "Guardar", "cancel": "Cancelar", "create": "Criar", "loading": "A carregar…",
+    "name": "Nome", "description": "Descrição", "optional": "opcional", "error": "Ocorreu um erro",
+    "edit": "Editar", "delete": "Apagar", "confirmDelete": "Apagar \"{{name}}\" e tudo o que contém?",
+    "startDate": "Início", "endDate": "Fim", "noDescription": "Sem descrição."
+  },
+  "auth": {
+    "signIn": "Entrar", "signUp": "Criar conta", "signOut": "Sair",
+    "email": "Email", "password": "Palavra-passe", "fullName": "Nome completo",
+    "noAccount": "Ainda não tem conta?", "haveAccount": "Já tem conta?",
+    "checkEmail": "Conta criada. Confirme o seu email através do link que enviámos e depois entre.",
+    "invalid": "Email ou palavra-passe inválidos."
+  },
+  "onboarding": {
+    "title": "Crie a sua empresa",
+    "text": "O BenchBit organiza os testes por empresa. Cada empresa só vê os seus próprios dados. Vai ser o administrador.",
+    "orgName": "Nome da empresa"
+  },
+  "roles": { "org_admin": "Administrador", "test_manager": "Gestor de testes", "tester": "Testador", "viewer": "Leitor" },
+  "nav": {
+    "home": "Início", "projects": "Projetos de testes", "newProject": "Novo projeto",
+    "library": "Biblioteca de testes", "members": "Membros", "noProjects": "Ainda não há projetos.",
+    "unassignedScenarios": "Cenários sem ciclo"
+  },
+  "entity": {
+    "project": "Projeto de testes", "cycle": "Ciclo de testes", "scenario": "Cenário de testes",
+    "newCycle": "Novo ciclo", "newScenario": "Novo cenário",
+    "cycles": "Ciclos", "scenarios": "Cenários", "tests": "Testes",
+    "noCycles": "Este projeto ainda não tem ciclos.", "noScenarios": "Ainda não há cenários.",
+    "cycleOptional": "Ciclo (opcional)", "noCycle": "Sem ciclo",
+    "testsComing": "A biblioteca de testes, os steps e a execução chegam no passo 2."
+  },
+  "home": {
+    "welcome": "Bem-vindo ao BenchBit",
+    "intro": "Comece por criar um projeto de testes. Dentro dele pode organizar ciclos e cenários; os testes e os seus steps chegam no próximo passo.",
+    "projects": "Projetos", "cycles": "Ciclos", "scenarios": "Cenários"
+  },
+  "members": {
+    "title": "Membros da empresa", "role": "Perfil", "you": "você",
+    "inviteSoon": "Convidar membros por email chega no passo 2, junto com a passagem de testes por email."
+  },
+  "lang": { "pt": "Português", "en": "English" }
+}

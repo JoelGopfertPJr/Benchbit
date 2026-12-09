@@ -1,27 +1,35 @@
 # BenchBit
 
-Plataforma multiuso de testes de software e sistemas.
+Plataforma multiempresa para planear, executar e documentar testes de sistemas de gestão (ERP, CRM) e aplicações web.
 
 ## Stack
 
-- **Frontend:** React
-- **Backend / Base de dados / Autenticação:** Supabase
-- **Deploy:** Netlify
+- **Frontend:** React 19 + TypeScript + Vite, React Router, i18next (português e inglês)
+- **Backend / Base de dados / Autenticação:** Supabase (Postgres com RLS por empresa)
+- **Deploy:** Netlify (`netlify.toml`)
 
 ## Estado
 
-🚧 Projeto em fase inicial de configuração.
+Passo 1 do MVP (fundações multiempresa):
+
+- Login e registo por email e palavra-passe; criação da empresa no primeiro acesso.
+- Perfis: Administrador, Gestor de testes, Testador, Leitor.
+- Menu lateral em árvore: Projeto de Testes > Ciclo > Cenário (Ciclo e Cenário opcionais).
+- Criar, editar e apagar projetos, ciclos e cenários (Administrador e Gestor de testes).
+- Interface em português e inglês.
 
 ## Desenvolvimento local
 
-> As instruções de instalação serão adicionadas quando o projeto React for criado.
+```bash
+npm install
+cp .env.example .env   # preencher VITE_SUPABASE_PUBLISHABLE_KEY
+npm run dev
+```
 
-1. Clonar o repositório:
-   ```bash
-   git clone https://github.com/JoelGopfertPJr/Benchbit.git
-   cd Benchbit
-   ```
-2. Copiar `.env.example` para `.env` e preencher as variáveis do Supabase.
+## Base de dados
+
+As migrações estão em `supabase/migrations/` e já foram aplicadas ao projeto Supabase `benchbit`.
+Cada tabela tem `org_id` e políticas RLS: membros leem os dados da sua empresa; só Administradores e Gestores de testes alteram a estrutura.
 
 ## Licença
 
