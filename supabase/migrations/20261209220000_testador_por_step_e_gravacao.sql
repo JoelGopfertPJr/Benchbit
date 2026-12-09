@@ -90,15 +90,13 @@ revoke all on function public.step_handoff() from public, anon, authenticated;
 create trigger run_steps_handoff after update of status on public.run_steps for each row execute function public.step_handoff();
 
 -- RLS: o testador de um step pode registar esse step e as suas evidências
-drop policy run_steps_update on public.run_steps;
-create policy run_steps_update on public.run_steps for update to authenticated
+alter policy run_steps_update on public.run_steps
   using (exists (select 1 from public.test_runs r where r.id = run_id and r.finished_at is null
                  and (r.executed_by = (select auth.uid()) or run_steps.assigned_to = (select auth.uid())
                       or private.has_org_role(r.org_id, array['org_admin','test_manager']::public.org_role[]))))
   with check (private.is_org_member(org_id));
 
-drop policy evidence_insert on public.evidence;
-create policy evidence_insert on public.evidence for insert to authenticated
+alter policy evidence_insert on public.evidence
   with check (exists (select 1 from public.run_steps s join public.test_runs r on r.id = s.run_id
                       where s.id = run_step_id and r.finished_at is null
                         and (r.executed_by = (select auth.uid()) or s.assigned_to = (select auth.uid())
