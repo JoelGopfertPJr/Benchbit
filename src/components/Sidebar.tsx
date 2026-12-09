@@ -39,7 +39,6 @@ export function Sidebar() {
   return (
     <aside className="sidebar">
       <nav>
-        <NavLink to="/" end className="nav-link">{t('nav.home')}</NavLink>
         {role !== 'viewer' && <NavLink to="/my-tests" className="nav-link">{t('nav.myTests')}</NavLink>}
         <NavLink to="/defects" className="nav-link">{t('nav.defects')}</NavLink>
 
@@ -94,10 +93,6 @@ export function Sidebar() {
             })}
           </ul>
         )}
-
-        <div className="nav-divider" />
-        <NavLink to="/library" className="nav-link">{t('nav.library')}</NavLink>
-        <NavLink to="/members" className="nav-link">{t('nav.members')}</NavLink>
       </nav>
 
       {creating && org && (

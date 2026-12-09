@@ -70,6 +70,9 @@ export interface TestStep {
   position: number
   action: string
   expected_result: string | null
+  assigned_to: string | null
+  automation: import('./recorder').Automation | null
+  screenshot_path: string | null
 }
 
 export interface CycleTest {
@@ -104,6 +107,8 @@ export interface RunStep {
   status: StepStatus
   actual_result: string | null
   executed_at: string | null
+  assigned_to: string | null
+  automation: import('./recorder').Automation | null
 }
 
 export interface Evidence {

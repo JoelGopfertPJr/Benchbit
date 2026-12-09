@@ -47,7 +47,6 @@
     "viewer": "Viewer"
   },
   "nav": {
-    "home": "Home",
     "projects": "Test projects",
     "newProject": "New project",
     "library": "Test library",
@@ -55,7 +54,10 @@
     "noProjects": "No projects yet.",
     "unassignedScenarios": "Scenarios without cycle",
     "myTests": "My tests",
-    "defects": "Defects"
+    "defects": "Defects",
+    "dashboard": "Dashboard",
+    "admin": "Administration",
+    "main": "Main menu"
   },
   "entity": {
     "project": "Test project",
@@ -70,13 +72,6 @@
     "noScenarios": "No scenarios yet.",
     "cycleOptional": "Cycle (optional)",
     "noCycle": "No cycle"
-  },
-  "home": {
-    "welcome": "Welcome to BenchBit",
-    "intro": "Create a test project, organise cycles and scenarios, write tests in the library and assign them to testers.",
-    "projects": "Projects",
-    "cycles": "Cycles",
-    "scenarios": "Scenarios"
   },
   "members": {
     "title": "Company members",
@@ -137,7 +132,8 @@
     "actionPh": "What the tester does",
     "expectedPh": "What should happen",
     "addStep": "Add step",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "testTester": "Test tester"
   },
   "plan": {
     "addTests": "Add tests",
@@ -170,7 +166,12 @@
     "pasteHint": "Tip: click the step and paste (Ctrl+V) a screenshot.",
     "finish": "Finish run",
     "finishHint": "Mark every step to finish. The next tester is notified.",
-    "pendingSteps": "Some steps are still unmarked."
+    "pendingSteps": "Some steps are still unmarked.",
+    "autoRun": "Replay automatically",
+    "autoHint": "{{n}} steps have a recorded script: the extension can run them, with before and after screenshots.",
+    "autoOk": "Run automatically with no errors.",
+    "autoFail": "Failed during automatic replay.",
+    "scripted": "Automated step"
   },
   "defects": {
     "new": "New defect",
@@ -195,6 +196,72 @@
   "notifications": {
     "title": "Notifications",
     "empty": "No notifications.",
-    "handoff": "Your turn to test: {{name}}"
+    "handoff": "Your turn to test: {{name}}",
+    "step_handoff": "Your turn on a step: {{name}}"
+  },
+  "dashboard": {
+    "title": "Test dashboard",
+    "testsPlanned": "Tests planned",
+    "testsExecuted": "Tests executed",
+    "stepsPlanned": "Steps planned",
+    "stepsExecuted": "Steps executed",
+    "defectsOpen": "Open defects",
+    "testsByStatus": "Tests by status",
+    "stepsByStatus": "Steps by status",
+    "defectsByStatus": "Defects by status",
+    "seeDefects": "See defects",
+    "byTester": "By tester",
+    "noTests": "No tests planned in cycles yet.",
+    "planned": "Planned",
+    "started": "Started",
+    "passed": "Passed",
+    "withDefect": "With defect",
+    "remaining": "Not started",
+    "progress": "Progress"
+  },
+  "admin": {
+    "company": "Company",
+    "logo": "Logo",
+    "logoHelp": "Shown on evidence documents (Word/PDF). PNG, JPG, SVG or WebP up to 2 MB.",
+    "uploadLogo": "Upload logo",
+    "logoSaved": "Logo saved.",
+    "onlyAdmins": "Only company administrators can change these settings.",
+    "recorder": "Test recorder (Chrome extension)",
+    "recorderHelp": "Download the file, unzip it, open chrome://extensions, turn on \"Developer mode\" and click \"Load unpacked\", choosing the folder. Then use Record and Play in the test editor.",
+    "downloadRecorder": "Download extension",
+    "sapGui": "SAP GUI recording script (for later)",
+    "sapGuiHelp": "VBScript that records SAP GUI actions (SAP GUI Scripting) into a BenchBit-compatible JSON file. Needs scripting enabled on the SAP server and client.",
+    "downloadSapGui": "Download SAP GUI script"
+  },
+  "recorder": {
+    "title": "Recording and replay",
+    "installed": "Extension connected (v{{version}})",
+    "notInstalled": "BenchBit Recorder extension not detected.",
+    "install": "Install",
+    "help": "Record actions in the application (clicks, inputs, selections) with screenshots. Each action becomes an editable step and the script can be replayed with one click.",
+    "record": "Record",
+    "recording": "Recording… {{count}} actions",
+    "stopImport": "Stop and import",
+    "play": "Play",
+    "working": "Working…",
+    "unsaved": "There are unsaved changes; playback uses the version on screen.",
+    "needUrl": "Set the application URL on the test before recording.",
+    "before": "Before",
+    "after": "After",
+    "stoppedAt": "Playback stopped at step {{n}}.",
+    "kind": "Action",
+    "selector": "Element selector",
+    "value": "Value",
+    "secretPh": "Password (not recorded)",
+    "removeScript": "Remove script from this step",
+    "kinds": {
+      "goto": "Open URL",
+      "click": "Click",
+      "fill": "Fill",
+      "select": "Select",
+      "check": "Check",
+      "press": "Key",
+      "assertText": "Check text"
+    }
   }
 }

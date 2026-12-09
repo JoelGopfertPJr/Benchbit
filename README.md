@@ -27,6 +27,15 @@ Passo 2 do MVP (testes manuais):
 - "Os meus testes", notificações na app e email ao testador seguinte (função `notify`, precisa de `RESEND_API_KEY`).
 - Convite de membros por email com perfil (função `invite-member`).
 
+Passo 3 do MVP (dashboard, testador por step, gravação e reexecução):
+
+- Menu superior: Dashboard, Biblioteca de testes, Membros, Administração.
+- Dashboard com testes, steps e defeitos por estado (filtro por projeto e ciclo) e tabela por testador.
+- Testador atribuído a cada step; quem tem steps atribuídos pode executá-los, e o testador do step seguinte é avisado (app e email).
+- Extensão do Chrome "BenchBit Recorder" (`extension/`): grava cliques, preenchimentos e seleções com capturas de ecrã; a gravação vira steps editáveis (ação, seletor, valor) e o script pode ser reproduzido no editor ou na execução, com capturas antes/depois guardadas como evidência.
+- Administração: nome da empresa, logótipo (bucket `logos`) e downloads da extensão e dos scripts SAP GUI (`tools/sap-gui/`, para mais tarde).
+- `npm run zip` gera `public/benchbit-recorder.zip` e `public/benchbit-sapgui.zip`.
+
 ## Desenvolvimento local
 
 ```bash

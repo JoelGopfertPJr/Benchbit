@@ -8,6 +8,7 @@ import { useMembers } from '../context/MembersContext'
 import { useOrg } from '../context/OrgContext'
 import { useTree } from '../context/TreeContext'
 import { signedUrls, uploadEvidence } from '../lib/evidence'
+import { dataUrlToFile, detectRecorder, replay, type Automation } from '../lib/recorder'
 import { supabase } from '../lib/supabase'
 import {
   canEditStructure, memberLabel, type CycleTest, type Defect, type Evidence, type RunStep, type StepStatus, type TestRun,
@@ -34,6 +35,9 @@ export function RunPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
+  const [ownsSteps, setOwnsSteps] = useState(false)
+  const [recorder, setRecorder] = useState<string | null>(null)
+  const [replaying, setReplaying] = useState(false)
 
   const loadHeader = useCallback(async () => {
     const [{ data: c }, { data: r }, { data: d }] = await Promise.all([
@@ -58,14 +62,24 @@ export function RunPage() {
   }, [runId])
 
   useEffect(() => { void loadHeader() }, [loadHeader])
+  useEffect(() => { void detectRecorder().then(setRecorder) }, [])
+  useEffect(() => {
+    if (!ct || !session) return
+    void supabase.from('test_steps').select('id', { count: 'exact', head: true }).eq('test_id', ct.test_id).eq('assigned_to', session.user.id)
+      .then(({ count }) => setOwnsSteps((count ?? 0) > 0))
+  }, [ct, session])
   useEffect(() => { void loadRun() }, [loadRun])
 
   if (!ct || !org) return <div className="page muted">{t('common.loading')}</div>
 
   const run = runs.find((r) => r.id === runId) ?? null
   const active = run && !run.finished_at
-  const canWrite = active && (run.executed_by === session?.user.id || canEditStructure(role))
-  const canStart = canEditStructure(role) || (role === 'tester' && ct.assigned_to === session?.user.id)
+  const me = session?.user.id
+  const runOwner = !!active && (run.executed_by === me || canEditStructure(role))
+  const canWriteStep = (s: RunStep) => runOwner || (!!active && s.assigned_to === me)
+  const canWrite = runOwner || steps.some(canWriteStep)
+  const canStart = canEditStructure(role) || (role === 'tester' && (ct.assigned_to === me || ownsSteps))
+  const scripted = steps.filter((s) => s.automation && canWriteStep(s))
   const project = projects.find((p) => p.id === ct.project_id)
   const cycle = cycles.find((c) => c.id === ct.cycle_id)
   const scenario = scenarios.find((s) => s.id === ct.scenario_id)
@@ -85,7 +99,12 @@ export function RunPage() {
   const setStep = async (s: RunStep, patch: Partial<RunStep>) => {
     setSteps((all) => all.map((x) => (x.id === s.id ? { ...x, ...patch } : x)))
     const { error } = await supabase.from('run_steps').update({ ...patch, executed_at: new Date().toISOString() }).eq('id', s.id)
-    if (error) setError(error.message)
+    if (error) return setError(error.message)
+    // Se o step seguinte é de outro testador, o servidor cria a notificação; aqui pede o envio do email
+    const next = steps.find((x) => x.position > s.position)
+    if (patch.status && patch.status !== 'not_run' && s.status === 'not_run' && next?.assigned_to && next.assigned_to !== s.assigned_to) {
+      void supabase.functions.invoke('notify').catch(() => undefined)
+    }
   }
 
   const addFiles = async (s: RunStep, files: FileList | File[]) => {
@@ -99,9 +118,33 @@ export function RunPage() {
 
   const onPaste = (s: RunStep) => (e: ClipboardEvent) => {
     const files = Array.from(e.clipboardData.files)
-    if (files.length && canWrite) {
+    if (files.length && canWriteStep(s)) {
       e.preventDefault()
       void addFiles(s, files)
+    }
+  }
+
+  // Reexecução automática pela extensão: marca cada step e guarda as capturas antes/depois como evidência
+  const autoRun = async () => {
+    if (!run) return
+    setReplaying(true)
+    setError(null)
+    try {
+      const auto = scripted.map((s) => s.automation as Automation)
+      const startUrl = auto[0]?.kind === 'goto' ? null : (ct.tests?.app_url ?? null)
+      const r = await replay(startUrl, auto)
+      for (const [i, res] of r.results.entries()) {
+        const s = scripted[i]
+        for (const [tag, img] of [['antes', res.before], ['depois', res.after]] as const) {
+          if (img) await uploadEvidence(org.id, run.id, s.id, dataUrlToFile(img, `step${s.position}-${tag}.jpg`))
+        }
+        await setStep(s, res.ok ? { status: 'passed', actual_result: t('run.autoOk') } : { status: 'failed', actual_result: res.error ?? t('run.autoFail') })
+      }
+      await loadRun()
+    } catch (e) {
+      setError(String((e as Error).message))
+    } finally {
+      setReplaying(false)
     }
   }
 
@@ -169,21 +212,32 @@ export function RunPage() {
               })}
             </div>
           </div>
+          {active && scripted.length > 0 && (
+            <div className="auto-bar">
+              <span className="small">{t('run.autoHint', { n: scripted.length })}</span>
+              {recorder ? (
+                <button type="button" className="btn primary small" disabled={replaying} onClick={autoRun}>▶ {replaying ? t('recorder.working') : t('run.autoRun')}</button>
+              ) : <Link className="small" to="/admin">{t('recorder.notInstalled')} · {t('recorder.install')}</Link>}
+            </div>
+          )}
           {steps.length === 0 && <div className="placeholder">{t('run.noSteps')}</div>}
           <ol className="run-steps">
             {steps.map((s) => {
               const ev = evidence.filter((e) => e.run_step_id === s.id)
+              const w = canWriteStep(s)
               return (
-                <li key={s.id} className={`run-step st-${s.status}`} onPaste={onPaste(s)} tabIndex={-1}>
+                <li key={s.id} className={`run-step st-${s.status} ${s.assigned_to && s.assigned_to === me ? 'mine' : ''}`} onPaste={onPaste(s)} tabIndex={-1}>
                   <div className="run-step-head">
                     <span className="num">{s.position}</span>
                     <div className="run-step-text">
                       <div><span className="label">{t('library.action')}</span>{s.action}</div>
                       {s.expected_result && <div><span className="label">{t('library.expected')}</span>{s.expected_result}</div>}
+                      {s.assigned_to && <div className="small muted"><span className="label">{t('plan.tester')}</span>{memberLabel(byId(s.assigned_to))}</div>}
+                      {s.automation && <div className="tiny muted">⚙ {t('run.scripted')}</div>}
                     </div>
                     <div className="step-buttons">
                       {STEP_BUTTONS.map((b) => (
-                        <button key={b} type="button" disabled={!canWrite} className={`step-btn b-${b} ${s.status === b ? 'on' : ''}`}
+                        <button key={b} type="button" disabled={!w} className={`step-btn b-${b} ${s.status === b ? 'on' : ''}`}
                           onClick={() => setStep(s, { status: s.status === b ? 'not_run' : b })}>
                           {t(`stepStatus.${b}`)}
                         </button>
@@ -193,7 +247,7 @@ export function RunPage() {
                   <div className="run-step-body">
                     <textarea
                       rows={2}
-                      disabled={!canWrite}
+                      disabled={!w}
                       placeholder={t('run.actualPh')}
                       defaultValue={s.actual_result ?? ''}
                       onBlur={(e) => e.target.value !== (s.actual_result ?? '') && setStep(s, { actual_result: e.target.value || null })}
@@ -204,14 +258,14 @@ export function RunPage() {
                           ? <button key={e.id} type="button" className="thumb" onClick={() => setPreview(urls[e.id])}><img src={urls[e.id]} alt={e.file_name ?? ''} /></button>
                           : <a key={e.id} className="file-chip" href={urls[e.id]} target="_blank" rel="noreferrer">{e.file_name}</a>
                       ))}
-                      {canWrite && (
+                      {w && (
                         <label className="upload">
                           ＋ {t('run.addEvidence')}
                           <input type="file" multiple accept="image/*,application/pdf,video/*" onChange={(e) => e.target.files && addFiles(s, e.target.files)} hidden />
                         </label>
                       )}
                     </div>
-                    {canWrite && <p className="muted tiny">{t('run.pasteHint')}</p>}
+                    {w && <p className="muted tiny">{t('run.pasteHint')}</p>}
                     {s.status === 'failed' && role !== 'viewer' && (
                       <button type="button" className="btn danger small" onClick={() => setDefectFor(s)}>＋ {t('defects.fromStep')}</button>
                     )}

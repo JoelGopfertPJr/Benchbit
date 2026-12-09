@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useOrg } from '../context/OrgContext'
 import { LANGUAGES } from '../i18n'
@@ -47,6 +48,12 @@ export function Topbar() {
         )}
         {role && <span className="badge">{t(`roles.${role}`)}</span>}
       </div>
+      <nav className="topnav" aria-label={t('nav.main')}>
+        <NavLink to="/" end>{t('nav.dashboard')}</NavLink>
+        <NavLink to="/library">{t('nav.library')}</NavLink>
+        <NavLink to="/members">{t('nav.members')}</NavLink>
+        <NavLink to="/admin">{t('nav.admin')}</NavLink>
+      </nav>
       <div className="spacer" />
       <NotificationsBell />
       <LanguageSwitch />

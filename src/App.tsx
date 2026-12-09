@@ -11,7 +11,8 @@ import { MyTestsPage } from './pages/MyTestsPage'
 import { RunPage } from './pages/RunPage'
 import { SetPasswordPage } from './pages/SetPasswordPage'
 import { TestEditorPage } from './pages/TestEditorPage'
-import { HomePage } from './pages/HomePage'
+import { AdminPage } from './pages/AdminPage'
+import { DashboardPage } from './pages/DashboardPage'
 import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
 import { MembersPage } from './pages/MembersPage'
@@ -34,7 +35,7 @@ function Gate() {
           <Sidebar />
           <main className="main">
             <Routes>
-              <Route path="/" element={<HomePage />} />
+              <Route path="/" element={<DashboardPage />} />
               <Route path="/projects/:projectId" element={<ProjectPage />} />
               <Route path="/projects/:projectId/cycles/:cycleId" element={<CyclePage />} />
               <Route path="/projects/:projectId/scenarios/:scenarioId" element={<ScenarioPage />} />
@@ -46,6 +47,7 @@ function Gate() {
               <Route path="/defects/:defectId" element={<DefectPage />} />
               <Route path="/set-password" element={<SetPasswordPage />} />
               <Route path="/members" element={<MembersPage />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

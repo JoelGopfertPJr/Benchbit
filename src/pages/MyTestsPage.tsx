@@ -17,9 +17,16 @@ export function MyTestsPage() {
 
   useEffect(() => {
     if (!org || !session) return
-    void supabase.from('cycle_tests').select('*, tests(name, app_type, app_url)')
-      .eq('org_id', org.id).eq('assigned_to', session.user.id).order('created_at')
-      .then(({ data }) => setRows((data ?? []) as CycleTest[]))
+    void (async () => {
+      const uid = session.user.id
+      // Testes atribuídos ao utilizador ou com steps atribuídos a ele
+      const { data: own } = await supabase.from('test_steps').select('test_id').eq('assigned_to', uid)
+      const testIds = [...new Set((own ?? []).map((x) => x.test_id as string))]
+      let q = supabase.from('cycle_tests').select('*, tests(name, app_type, app_url)').eq('org_id', org.id)
+      q = testIds.length ? q.or(`assigned_to.eq.${uid},test_id.in.(${testIds.join(',')})`) : q.eq('assigned_to', uid)
+      const { data } = await q.order('created_at')
+      setRows((data ?? []) as CycleTest[])
+    })()
   }, [org, session])
 
   const order = { in_progress: 0, not_run: 1, failed: 2, blocked: 3, passed: 4 }

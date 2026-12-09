@@ -47,7 +47,6 @@
     "viewer": "Leitor"
   },
   "nav": {
-    "home": "Início",
     "projects": "Projetos de testes",
     "newProject": "Novo projeto",
     "library": "Biblioteca de testes",
@@ -55,7 +54,10 @@
     "noProjects": "Ainda não há projetos.",
     "unassignedScenarios": "Cenários sem ciclo",
     "myTests": "Os meus testes",
-    "defects": "Defeitos"
+    "defects": "Defeitos",
+    "dashboard": "Dashboard",
+    "admin": "Administração",
+    "main": "Menu principal"
   },
   "entity": {
     "project": "Projeto de testes",
@@ -70,13 +72,6 @@
     "noScenarios": "Ainda não há cenários.",
     "cycleOptional": "Ciclo (opcional)",
     "noCycle": "Sem ciclo"
-  },
-  "home": {
-    "welcome": "Bem-vindo ao BenchBit",
-    "intro": "Crie um projeto de testes, organize ciclos e cenários, escreva os testes na biblioteca e atribua-os aos testadores.",
-    "projects": "Projetos",
-    "cycles": "Ciclos",
-    "scenarios": "Cenários"
   },
   "members": {
     "title": "Membros da empresa",
@@ -137,7 +132,8 @@
     "actionPh": "O que o testador faz",
     "expectedPh": "O que deve acontecer",
     "addStep": "Adicionar step",
-    "saved": "Guardado."
+    "saved": "Guardado.",
+    "testTester": "Testador do teste"
   },
   "plan": {
     "addTests": "Adicionar testes",
@@ -170,7 +166,12 @@
     "pasteHint": "Dica: clique no step e cole (Ctrl+V) uma captura de ecrã.",
     "finish": "Terminar execução",
     "finishHint": "Marque todos os steps para terminar. O testador seguinte é avisado.",
-    "pendingSteps": "Ainda há steps por marcar."
+    "pendingSteps": "Ainda há steps por marcar.",
+    "autoRun": "Reproduzir automaticamente",
+    "autoHint": "{{n}} steps têm script gravado: podem ser executados pela extensão, com capturas antes e depois.",
+    "autoOk": "Executado automaticamente sem erros.",
+    "autoFail": "Falhou na reexecução automática.",
+    "scripted": "Step automatizado"
   },
   "defects": {
     "new": "Novo defeito",
@@ -195,6 +196,72 @@
   "notifications": {
     "title": "Notificações",
     "empty": "Sem notificações.",
-    "handoff": "É a sua vez de testar: {{name}}"
+    "handoff": "É a sua vez de testar: {{name}}",
+    "step_handoff": "É a sua vez num step: {{name}}"
+  },
+  "dashboard": {
+    "title": "Dashboard de testes",
+    "testsPlanned": "Testes planeados",
+    "testsExecuted": "Testes executados",
+    "stepsPlanned": "Steps planeados",
+    "stepsExecuted": "Steps executados",
+    "defectsOpen": "Defeitos abertos",
+    "testsByStatus": "Testes por estado",
+    "stepsByStatus": "Steps por estado",
+    "defectsByStatus": "Defeitos por estado",
+    "seeDefects": "Ver defeitos",
+    "byTester": "Por testador",
+    "noTests": "Ainda não há testes planeados nos ciclos.",
+    "planned": "Planeados",
+    "started": "Iniciados",
+    "passed": "Concluídos com sucesso",
+    "withDefect": "Com defeito",
+    "remaining": "Por iniciar",
+    "progress": "Progresso"
+  },
+  "admin": {
+    "company": "Empresa",
+    "logo": "Logótipo",
+    "logoHelp": "Aparece nos documentos de evidência (Word/PDF). PNG, JPG, SVG ou WebP até 2 MB.",
+    "uploadLogo": "Carregar logótipo",
+    "logoSaved": "Logótipo guardado.",
+    "onlyAdmins": "Só os administradores da empresa podem alterar estas definições.",
+    "recorder": "Gravador de testes (extensão do Chrome)",
+    "recorderHelp": "Descarregue o ficheiro, descompacte-o, abra chrome://extensions, ative o \"Modo de programador\" e clique em \"Carregar expandida\" escolhendo a pasta. Depois use Gravar e Reproduzir no editor de testes.",
+    "downloadRecorder": "Descarregar extensão",
+    "sapGui": "Script de gravação SAP GUI (para mais tarde)",
+    "sapGuiHelp": "Script VBScript que regista as ações do SAP GUI (SAP GUI Scripting) num ficheiro JSON compatível com o BenchBit. Requer o scripting ativo no servidor e no cliente SAP.",
+    "downloadSapGui": "Descarregar script SAP GUI"
+  },
+  "recorder": {
+    "title": "Gravação e reexecução",
+    "installed": "Extensão ligada (v{{version}})",
+    "notInstalled": "Extensão BenchBit Recorder não detetada.",
+    "install": "Instalar",
+    "help": "Grave as ações na aplicação (cliques, preenchimentos, seleções) com capturas de ecrã. Cada ação vira um step editável e o script pode ser reexecutado com um clique.",
+    "record": "Gravar",
+    "recording": "A gravar… {{count}} ações",
+    "stopImport": "Parar e importar",
+    "play": "Reproduzir",
+    "working": "A trabalhar…",
+    "unsaved": "Há alterações por guardar; a reprodução usa a versão no ecrã.",
+    "needUrl": "Defina o URL da aplicação no teste antes de gravar.",
+    "before": "Antes",
+    "after": "Depois",
+    "stoppedAt": "A reprodução parou no step {{n}}.",
+    "kind": "Ação",
+    "selector": "Seletor do elemento",
+    "value": "Valor",
+    "secretPh": "Palavra-passe (não é gravada)",
+    "removeScript": "Remover script deste step",
+    "kinds": {
+      "goto": "Abrir URL",
+      "click": "Clicar",
+      "fill": "Preencher",
+      "select": "Selecionar",
+      "check": "Marcar",
+      "press": "Tecla",
+      "assertText": "Verificar texto"
+    }
   }
 }

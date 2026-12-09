@@ -1,4 +1,4 @@
-// Envia por email as notificações pendentes (passagem ao testador seguinte).
+// Envia por email as notificações pendentes (passagem ao testador seguinte, por teste ou por step).
 // Precisa do segredo RESEND_API_KEY e, opcionalmente, NOTIFY_FROM ("BenchBit <noreply@dominio>")
 // e APP_URL (ex.: https://benchbit.netlify.app). Sem RESEND_API_KEY, as notificações ficam só na app.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -15,13 +15,13 @@ const TEXT = {
   pt: {
     subject: (t: string) => `BenchBit: é a sua vez de testar "${t}"`,
     body: (t: string, link: string) =>
-      `<p>Olá,</p><p>O teste anterior terminou e agora é a sua vez de executar <strong>${t}</strong>.</p>` +
+      `<p>Olá,</p><p>O testador anterior terminou e agora é a sua vez de executar <strong>${t}</strong>.</p>` +
       `<p><a href="${link}">Abrir o teste no BenchBit</a></p>`,
   },
   en: {
     subject: (t: string) => `BenchBit: it's your turn to test "${t}"`,
     body: (t: string, link: string) =>
-      `<p>Hello,</p><p>The previous test has finished and it's now your turn to run <strong>${t}</strong>.</p>` +
+      `<p>Hello,</p><p>The previous tester has finished and it's now your turn to run <strong>${t}</strong>.</p>` +
       `<p><a href="${link}">Open the test in BenchBit</a></p>`,
   },
 }
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
 
     const { data: pending } = await admin
       .from('notifications').select('id, user_id, title, link')
-      .in('org_id', orgIds).is('emailed_at', null).eq('kind', 'handoff').limit(20)
+      .in('org_id', orgIds).is('emailed_at', null).in('kind', ['handoff', 'step_handoff']).limit(20)
 
     let sent = 0
     for (const n of pending ?? []) {

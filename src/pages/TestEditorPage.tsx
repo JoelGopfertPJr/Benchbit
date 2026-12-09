@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useMembers } from '../context/MembersContext'
 import { useOrg } from '../context/OrgContext'
 import { useTree } from '../context/TreeContext'
+import { RecorderPanel, ScriptFields } from '../components/RecorderPanel'
+import type { Automation } from '../lib/recorder'
 import { supabase } from '../lib/supabase'
-import { canEditStructure, type Test, type TestStep } from '../lib/types'
+import { canEditStructure, memberLabel, type Test, type TestStep } from '../lib/types'
 import { TestForm } from './LibraryPage'
 
-type Draft = { id?: string; action: string; expected_result: string }
+export type Draft = { id?: string; action: string; expected_result: string; assigned_to: string | null; automation: Automation | null; screenshot_path: string | null }
 
 export function TestEditorPage() {
   const { t } = useTranslation()
@@ -15,6 +18,7 @@ export function TestEditorPage() {
   const navigate = useNavigate()
   const { role } = useOrg()
   const { projects } = useTree()
+  const { members } = useMembers()
   const editable = canEditStructure(role)
   const [test, setTest] = useState<Test | null>(null)
   const [steps, setSteps] = useState<Draft[]>([])
@@ -31,7 +35,9 @@ export function TestEditorPage() {
     ])
     setTest(tt as Test)
     setSaved((ss ?? []) as TestStep[])
-    setSteps((ss ?? []).map((s) => ({ id: s.id, action: s.action, expected_result: s.expected_result ?? '' })))
+    setSteps(((ss ?? []) as TestStep[]).map((s) => ({
+      id: s.id, action: s.action, expected_result: s.expected_result ?? '', assigned_to: s.assigned_to, automation: s.automation, screenshot_path: s.screenshot_path,
+    })))
     setDirty(false)
   }, [testId])
 
@@ -71,6 +77,9 @@ export function TestEditorPage() {
       position: i + 1,
       action: s.action.trim(),
       expected_result: s.expected_result.trim() || null,
+      assigned_to: s.assigned_to,
+      automation: s.automation,
+      screenshot_path: s.screenshot_path,
     }))
     const existing = rows.filter((r) => 'id' in r)
     const fresh = rows.filter((r) => !('id' in r))
@@ -123,13 +132,24 @@ export function TestEditorPage() {
           )}
         </div>
         <table className="table steps-table">
-          <thead><tr><th style={{ width: 40 }}>#</th><th>{t('library.action')}</th><th>{t('library.expected')}</th>{editable && <th style={{ width: 110 }} />}</tr></thead>
+          <thead><tr><th style={{ width: 40 }}>#</th><th>{t('library.action')}</th><th>{t('library.expected')}</th><th style={{ width: 170 }}>{t('plan.tester')}</th>{editable && <th style={{ width: 110 }} />}</tr></thead>
           <tbody>
             {steps.map((s, i) => (
               <tr key={s.id ?? `new-${i}`}>
                 <td className="muted">{i + 1}</td>
-                <td>{editable ? <textarea rows={2} value={s.action} onChange={(e) => change(i, { action: e.target.value })} placeholder={t('library.actionPh')} /> : s.action}</td>
+                <td>
+                  {editable ? <textarea rows={2} value={s.action} onChange={(e) => change(i, { action: e.target.value })} placeholder={t('library.actionPh')} /> : s.action}
+                  {s.automation && <ScriptFields automation={s.automation} editable={editable} onChange={(a) => change(i, { automation: a })} />}
+                </td>
                 <td>{editable ? <textarea rows={2} value={s.expected_result} onChange={(e) => change(i, { expected_result: e.target.value })} placeholder={t('library.expectedPh')} /> : s.expected_result}</td>
+                <td>
+                  {editable ? (
+                    <select className="cell-select" value={s.assigned_to ?? ''} onChange={(e) => change(i, { assigned_to: e.target.value || null })} aria-label={t('plan.tester')}>
+                      <option value="">{t('library.testTester')}</option>
+                      {members.filter((m) => m.role !== 'viewer').map((m) => <option key={m.user_id} value={m.user_id}>{memberLabel(m)}</option>)}
+                    </select>
+                  ) : s.assigned_to ? memberLabel(members.find((m) => m.user_id === s.assigned_to)) : <span className="muted">{t('library.testTester')}</span>}
+                </td>
                 {editable && (
                   <td className="row-actions">
                     <button type="button" className="icon-btn dark" title="↑" onClick={() => move(i, -1)}>↑</button>
@@ -142,11 +162,21 @@ export function TestEditorPage() {
           </tbody>
         </table>
         {editable && (
-          <button type="button" className="btn ghost small add-step" onClick={() => { setSteps((s) => [...s, { action: '', expected_result: '' }]); setDirty(true) }}>
+          <button type="button" className="btn ghost small add-step" onClick={() => { setSteps((s) => [...s, { action: '', expected_result: '', assigned_to: null, automation: null, screenshot_path: null }]); setDirty(true) }}>
             ＋ {t('library.addStep')}
           </button>
         )}
       </section>
+
+      {test.app_type !== 'sap_gui' && (
+        <RecorderPanel
+          test={test}
+          steps={steps}
+          editable={editable}
+          dirty={dirty}
+          onImport={(drafts) => { setSteps((s) => [...s, ...drafts]); setDirty(true) }}
+        />
+      )}
 
       {editing && (
         <TestForm

@@ -67,6 +67,11 @@ export function AdminPage() {
         <p className="muted small">{t('admin.recorderHelp')}</p>
         <a className="btn ghost small" href="/benchbit-recorder.zip" download>{t('admin.downloadRecorder')}</a>
       </section>
+      <section className="panel">
+        <h2>{t('admin.sapGui')}</h2>
+        <p className="muted small">{t('admin.sapGuiHelp')}</p>
+        <a className="btn ghost small" href="/benchbit-sapgui.zip" download>{t('admin.downloadSapGui')}</a>
+      </section>
       {msg && <p className={msg.kind}>{msg.text}</p>}
     </div>
   )
