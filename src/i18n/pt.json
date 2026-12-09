@@ -1,45 +1,200 @@
 {
-  "app": { "tagline": "Planear, executar e documentar testes de sistemas de gestão" },
+  "app": {
+    "tagline": "Planear, executar e documentar testes de sistemas de gestão"
+  },
   "common": {
-    "save": "Guardar", "cancel": "Cancelar", "create": "Criar", "loading": "A carregar…",
-    "name": "Nome", "description": "Descrição", "optional": "opcional", "error": "Ocorreu um erro",
-    "edit": "Editar", "delete": "Apagar", "confirmDelete": "Apagar \"{{name}}\" e tudo o que contém?",
-    "startDate": "Início", "endDate": "Fim", "noDescription": "Sem descrição."
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "create": "Criar",
+    "loading": "A carregar…",
+    "name": "Nome",
+    "description": "Descrição",
+    "optional": "opcional",
+    "error": "Ocorreu um erro",
+    "edit": "Editar",
+    "delete": "Apagar",
+    "confirmDelete": "Apagar \"{{name}}\" e tudo o que contém?",
+    "startDate": "Início",
+    "endDate": "Fim",
+    "noDescription": "Sem descrição.",
+    "all": "Todos"
   },
   "auth": {
-    "signIn": "Entrar", "signUp": "Criar conta", "signOut": "Sair",
-    "email": "Email", "password": "Palavra-passe", "fullName": "Nome completo",
-    "noAccount": "Ainda não tem conta?", "haveAccount": "Já tem conta?",
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "signOut": "Sair",
+    "email": "Email",
+    "password": "Palavra-passe",
+    "fullName": "Nome completo",
+    "noAccount": "Ainda não tem conta?",
+    "haveAccount": "Já tem conta?",
     "checkEmail": "Conta criada. Confirme o seu email através do link que enviámos e depois entre.",
-    "invalid": "Email ou palavra-passe inválidos."
+    "invalid": "Email ou palavra-passe inválidos.",
+    "setPassword": "Definir palavra-passe",
+    "setPasswordText": "Defina a palavra-passe para entrar no BenchBit nas próximas vezes.",
+    "forgot": "Esqueceu-se da palavra-passe?",
+    "resetSent": "Enviámos um email com o link para definir uma nova palavra-passe."
   },
   "onboarding": {
     "title": "Crie a sua empresa",
     "text": "O BenchBit organiza os testes por empresa. Cada empresa só vê os seus próprios dados. Vai ser o administrador.",
     "orgName": "Nome da empresa"
   },
-  "roles": { "org_admin": "Administrador", "test_manager": "Gestor de testes", "tester": "Testador", "viewer": "Leitor" },
+  "roles": {
+    "org_admin": "Administrador",
+    "test_manager": "Gestor de testes",
+    "tester": "Testador",
+    "viewer": "Leitor"
+  },
   "nav": {
-    "home": "Início", "projects": "Projetos de testes", "newProject": "Novo projeto",
-    "library": "Biblioteca de testes", "members": "Membros", "noProjects": "Ainda não há projetos.",
-    "unassignedScenarios": "Cenários sem ciclo"
+    "home": "Início",
+    "projects": "Projetos de testes",
+    "newProject": "Novo projeto",
+    "library": "Biblioteca de testes",
+    "members": "Membros",
+    "noProjects": "Ainda não há projetos.",
+    "unassignedScenarios": "Cenários sem ciclo",
+    "myTests": "Os meus testes",
+    "defects": "Defeitos"
   },
   "entity": {
-    "project": "Projeto de testes", "cycle": "Ciclo de testes", "scenario": "Cenário de testes",
-    "newCycle": "Novo ciclo", "newScenario": "Novo cenário",
-    "cycles": "Ciclos", "scenarios": "Cenários", "tests": "Testes",
-    "noCycles": "Este projeto ainda não tem ciclos.", "noScenarios": "Ainda não há cenários.",
-    "cycleOptional": "Ciclo (opcional)", "noCycle": "Sem ciclo",
-    "testsComing": "A biblioteca de testes, os steps e a execução chegam no passo 2."
+    "project": "Projeto de testes",
+    "cycle": "Ciclo de testes",
+    "scenario": "Cenário de testes",
+    "newCycle": "Novo ciclo",
+    "newScenario": "Novo cenário",
+    "cycles": "Ciclos",
+    "scenarios": "Cenários",
+    "tests": "Testes",
+    "noCycles": "Este projeto ainda não tem ciclos.",
+    "noScenarios": "Ainda não há cenários.",
+    "cycleOptional": "Ciclo (opcional)",
+    "noCycle": "Sem ciclo"
   },
   "home": {
     "welcome": "Bem-vindo ao BenchBit",
-    "intro": "Comece por criar um projeto de testes. Dentro dele pode organizar ciclos e cenários; os testes e os seus steps chegam no próximo passo.",
-    "projects": "Projetos", "cycles": "Ciclos", "scenarios": "Cenários"
+    "intro": "Crie um projeto de testes, organize ciclos e cenários, escreva os testes na biblioteca e atribua-os aos testadores.",
+    "projects": "Projetos",
+    "cycles": "Ciclos",
+    "scenarios": "Cenários"
   },
   "members": {
-    "title": "Membros da empresa", "role": "Perfil", "you": "você",
-    "inviteSoon": "Convidar membros por email chega no passo 2, junto com a passagem de testes por email."
+    "title": "Membros da empresa",
+    "role": "Perfil",
+    "you": "você",
+    "invite": "Convidar",
+    "invited": "Convite enviado para {{email}}.",
+    "added": "{{email}} foi adicionado à empresa.",
+    "remove": "Remover",
+    "confirmRemove": "Remover {{name}} da empresa?",
+    "rolesHelp": "Administrador: tudo, incluindo membros. Gestor de testes: planeia e atribui testes. Testador: executa os testes atribuídos e regista defeitos. Leitor: só consulta."
   },
-  "lang": { "pt": "Português", "en": "English" }
+  "lang": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "status": {
+    "not_run": "Por executar",
+    "in_progress": "Em curso",
+    "passed": "Passou",
+    "failed": "Falhou",
+    "blocked": "Bloqueado"
+  },
+  "stepStatus": {
+    "passed": "Passou",
+    "failed": "Falhou",
+    "blocked": "Bloqueado"
+  },
+  "defectStatus": {
+    "open": "Aberto",
+    "in_progress": "Em análise",
+    "fixed": "Corrigido",
+    "retest": "Em re-teste",
+    "closed": "Fechado",
+    "rejected": "Rejeitado"
+  },
+  "severity": {
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "critical": "Crítica"
+  },
+  "appType": {
+    "web": "Aplicação web",
+    "sap_fiori": "SAP Fiori",
+    "sap_gui": "SAP GUI"
+  },
+  "library": {
+    "newTest": "Novo teste",
+    "search": "Procurar testes…",
+    "empty": "Ainda não há testes neste projeto.",
+    "appType": "Tipo de aplicação",
+    "appUrl": "URL da aplicação",
+    "steps": "Steps",
+    "test": "Teste",
+    "action": "Ação",
+    "expected": "Resultado esperado",
+    "actionPh": "O que o testador faz",
+    "expectedPh": "O que deve acontecer",
+    "addStep": "Adicionar step",
+    "saved": "Guardado."
+  },
+  "plan": {
+    "addTests": "Adicionar testes",
+    "addN": "Adicionar {{count}}",
+    "noTests": "Ainda não há testes aqui. Adicione testes da biblioteca do projeto.",
+    "libraryEmpty": "A biblioteca deste projeto está vazia.",
+    "tester": "Testador",
+    "unassigned": "Sem testador",
+    "status": "Estado",
+    "remove": "Remover",
+    "confirmRemove": "Remover este teste daqui? A execução e o histórico também são removidos."
+  },
+  "run": {
+    "execution": "Execução",
+    "execute": "Executar",
+    "open": "Abrir",
+    "start": "Iniciar execução",
+    "retest": "Nova execução (re-teste)",
+    "history": "Histórico",
+    "runN": "Execução {{n}}",
+    "executedBy": "Executado por",
+    "openApp": "Abrir a aplicação",
+    "notStarted": "Este teste ainda não foi executado. Clique em \"Iniciar execução\".",
+    "notStartedOther": "Este teste ainda não foi executado.",
+    "noSteps": "Este teste não tem steps. Acrescente-os na biblioteca e inicie uma nova execução.",
+    "progress": "{{done}} de {{total}} steps executados",
+    "actualPh": "Resultado obtido (opcional)",
+    "actual": "Resultado obtido",
+    "addEvidence": "Evidência",
+    "pasteHint": "Dica: clique no step e cole (Ctrl+V) uma captura de ecrã.",
+    "finish": "Terminar execução",
+    "finishHint": "Marque todos os steps para terminar. O testador seguinte é avisado.",
+    "pendingSteps": "Ainda há steps por marcar."
+  },
+  "defects": {
+    "new": "Novo defeito",
+    "fromStep": "Criar defeito",
+    "title": "Título",
+    "steps": "Passos para reproduzir",
+    "severity": "Severidade",
+    "assignee": "Responsável",
+    "active": "Ativos",
+    "empty": "Não há defeitos com estes filtros.",
+    "retest": "Re-testar",
+    "reportedBy": "Reportado por",
+    "viewRun": "Ver execução",
+    "comments": "Comentários",
+    "comment": "Comentar",
+    "commentPh": "Escreva um comentário…"
+  },
+  "myTests": {
+    "empty": "Não tem testes atribuídos.",
+    "where": "Onde"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "empty": "Sem notificações.",
+    "handoff": "É a sua vez de testar: {{name}}"
+  }
 }

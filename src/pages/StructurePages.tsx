@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { CycleTestsPanel } from '../components/CycleTestsPanel'
 import { EntityForm } from '../components/EntityForm'
 import { useOrg } from '../context/OrgContext'
 import { useTree } from '../context/TreeContext'
@@ -168,10 +169,11 @@ export function CyclePage() {
       <section>
         <div className="section-head">
           <h2>{t('entity.scenarios')}</h2>
-          {editable && <button type="button" className="btn primary small" onClick={() => setDialog('newScenario')}>＋ {t('entity.newScenario')}</button>}
+          {editable && <button type="button" className="btn ghost small" onClick={() => setDialog('newScenario')}>＋ {t('entity.newScenario')}</button>}
         </div>
         <ScenarioList items={cScen} />
       </section>
+      <CycleTestsPanel key={cycle.id} projectId={project.id} cycleId={cycle.id} scenarioId={null} />
 
       {dialog === 'edit' && (
         <EntityForm title={t('entity.cycle')} withDates
@@ -223,10 +225,7 @@ export function ScenarioPage() {
           navigate(cycle ? `/projects/${project.id}/cycles/${cycle.id}` : `/projects/${project.id}`)
         }}
       />
-      <section>
-        <h2>{t('entity.tests')}</h2>
-        <div className="placeholder">{t('entity.testsComing')}</div>
-      </section>
+      <CycleTestsPanel key={scenario.id} projectId={project.id} cycleId={scenario.cycle_id} scenarioId={scenario.id} />
       {dialog === 'edit' && (
         <EntityForm title={t('entity.scenario')} cycles={pCycles}
           initial={{ name: scenario.name, description: scenario.description ?? '', cycle_id: scenario.cycle_id }}

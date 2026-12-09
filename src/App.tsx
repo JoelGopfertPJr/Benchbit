@@ -4,7 +4,13 @@ import { Sidebar } from './components/Sidebar'
 import { Topbar } from './components/Topbar'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { OrgProvider, useOrg } from './context/OrgContext'
+import { MembersProvider } from './context/MembersContext'
 import { TreeProvider } from './context/TreeContext'
+import { DefectPage, DefectsPage } from './pages/DefectsPage'
+import { MyTestsPage } from './pages/MyTestsPage'
+import { RunPage } from './pages/RunPage'
+import { SetPasswordPage } from './pages/SetPasswordPage'
+import { TestEditorPage } from './pages/TestEditorPage'
 import { HomePage } from './pages/HomePage'
 import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
@@ -21,6 +27,7 @@ function Gate() {
   if (!org.org) return <OnboardingPage />
   return (
     <TreeProvider>
+      <MembersProvider>
       <div className="shell">
         <Topbar />
         <div className="body">
@@ -32,12 +39,19 @@ function Gate() {
               <Route path="/projects/:projectId/cycles/:cycleId" element={<CyclePage />} />
               <Route path="/projects/:projectId/scenarios/:scenarioId" element={<ScenarioPage />} />
               <Route path="/library" element={<LibraryPage />} />
+              <Route path="/library/:testId" element={<TestEditorPage />} />
+              <Route path="/run/:cycleTestId" element={<RunPage />} />
+              <Route path="/my-tests" element={<MyTestsPage />} />
+              <Route path="/defects" element={<DefectsPage />} />
+              <Route path="/defects/:defectId" element={<DefectPage />} />
+              <Route path="/set-password" element={<SetPasswordPage />} />
               <Route path="/members" element={<MembersPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>
         </div>
       </div>
+      </MembersProvider>
     </TreeProvider>
   )
 }

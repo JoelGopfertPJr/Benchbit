@@ -40,6 +40,8 @@ export function Sidebar() {
     <aside className="sidebar">
       <nav>
         <NavLink to="/" end className="nav-link">{t('nav.home')}</NavLink>
+        {role !== 'viewer' && <NavLink to="/my-tests" className="nav-link">{t('nav.myTests')}</NavLink>}
+        <NavLink to="/defects" className="nav-link">{t('nav.defects')}</NavLink>
 
         <div className="nav-section">
           <span>{t('nav.projects')}</span>

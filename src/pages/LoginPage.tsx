@@ -67,6 +67,15 @@ export function LoginPage() {
           {message && <p className={message.kind}>{message.text}</p>}
           <button className="btn primary block" disabled={busy}>{t(`auth.${mode}`)}</button>
         </form>
+        {mode === 'signIn' && (
+          <p className="small center">
+            <button type="button" className="link" onClick={async () => {
+              if (!email) return setMessage({ kind: 'error', text: t('auth.email') + '?' })
+              const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/set-password` })
+              setMessage(error ? { kind: 'error', text: error.message } : { kind: 'info', text: t('auth.resetSent') })
+            }}>{t('auth.forgot')}</button>
+          </p>
+        )}
         <p className="small center">
           {mode === 'signIn' ? t('auth.noAccount') : t('auth.haveAccount')}{' '}
           <button type="button" className="link" onClick={() => { setMode(mode === 'signIn' ? 'signUp' : 'signIn'); setMessage(null) }}>

@@ -1,45 +1,200 @@
 {
-  "app": { "tagline": "Plan, run and document tests for business systems" },
+  "app": {
+    "tagline": "Plan, run and document tests for business systems"
+  },
   "common": {
-    "save": "Save", "cancel": "Cancel", "create": "Create", "loading": "Loading…",
-    "name": "Name", "description": "Description", "optional": "optional", "error": "Something went wrong",
-    "edit": "Edit", "delete": "Delete", "confirmDelete": "Delete \"{{name}}\" and everything inside it?",
-    "startDate": "Start", "endDate": "End", "noDescription": "No description."
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "loading": "Loading…",
+    "name": "Name",
+    "description": "Description",
+    "optional": "optional",
+    "error": "Something went wrong",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete \"{{name}}\" and everything inside it?",
+    "startDate": "Start",
+    "endDate": "End",
+    "noDescription": "No description.",
+    "all": "All"
   },
   "auth": {
-    "signIn": "Sign in", "signUp": "Create account", "signOut": "Sign out",
-    "email": "Email", "password": "Password", "fullName": "Full name",
-    "noAccount": "No account yet?", "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
     "checkEmail": "Account created. Confirm your email with the link we sent, then sign in.",
-    "invalid": "Invalid email or password."
+    "invalid": "Invalid email or password.",
+    "setPassword": "Set password",
+    "setPasswordText": "Set a password to sign in to BenchBit next time.",
+    "forgot": "Forgot your password?",
+    "resetSent": "We sent you an email with a link to set a new password."
   },
   "onboarding": {
     "title": "Create your company",
     "text": "BenchBit organises tests by company. Each company only sees its own data. You will be the administrator.",
     "orgName": "Company name"
   },
-  "roles": { "org_admin": "Administrator", "test_manager": "Test manager", "tester": "Tester", "viewer": "Viewer" },
+  "roles": {
+    "org_admin": "Administrator",
+    "test_manager": "Test manager",
+    "tester": "Tester",
+    "viewer": "Viewer"
+  },
   "nav": {
-    "home": "Home", "projects": "Test projects", "newProject": "New project",
-    "library": "Test library", "members": "Members", "noProjects": "No projects yet.",
-    "unassignedScenarios": "Scenarios without cycle"
+    "home": "Home",
+    "projects": "Test projects",
+    "newProject": "New project",
+    "library": "Test library",
+    "members": "Members",
+    "noProjects": "No projects yet.",
+    "unassignedScenarios": "Scenarios without cycle",
+    "myTests": "My tests",
+    "defects": "Defects"
   },
   "entity": {
-    "project": "Test project", "cycle": "Test cycle", "scenario": "Test scenario",
-    "newCycle": "New cycle", "newScenario": "New scenario",
-    "cycles": "Cycles", "scenarios": "Scenarios", "tests": "Tests",
-    "noCycles": "This project has no cycles yet.", "noScenarios": "No scenarios yet.",
-    "cycleOptional": "Cycle (optional)", "noCycle": "No cycle",
-    "testsComing": "The test library, steps and execution arrive in step 2."
+    "project": "Test project",
+    "cycle": "Test cycle",
+    "scenario": "Test scenario",
+    "newCycle": "New cycle",
+    "newScenario": "New scenario",
+    "cycles": "Cycles",
+    "scenarios": "Scenarios",
+    "tests": "Tests",
+    "noCycles": "This project has no cycles yet.",
+    "noScenarios": "No scenarios yet.",
+    "cycleOptional": "Cycle (optional)",
+    "noCycle": "No cycle"
   },
   "home": {
     "welcome": "Welcome to BenchBit",
-    "intro": "Start by creating a test project. Inside it you can organise cycles and scenarios; tests and their steps arrive in the next step.",
-    "projects": "Projects", "cycles": "Cycles", "scenarios": "Scenarios"
+    "intro": "Create a test project, organise cycles and scenarios, write tests in the library and assign them to testers.",
+    "projects": "Projects",
+    "cycles": "Cycles",
+    "scenarios": "Scenarios"
   },
   "members": {
-    "title": "Company members", "role": "Role", "you": "you",
-    "inviteSoon": "Inviting members by email arrives in step 2, together with test hand-off by email."
+    "title": "Company members",
+    "role": "Role",
+    "you": "you",
+    "invite": "Invite",
+    "invited": "Invitation sent to {{email}}.",
+    "added": "{{email}} was added to the company.",
+    "remove": "Remove",
+    "confirmRemove": "Remove {{name}} from the company?",
+    "rolesHelp": "Administrator: everything, including members. Test manager: plans and assigns tests. Tester: runs assigned tests and logs defects. Viewer: read only."
   },
-  "lang": { "pt": "Português", "en": "English" }
+  "lang": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "status": {
+    "not_run": "Not run",
+    "in_progress": "In progress",
+    "passed": "Passed",
+    "failed": "Failed",
+    "blocked": "Blocked"
+  },
+  "stepStatus": {
+    "passed": "Pass",
+    "failed": "Fail",
+    "blocked": "Blocked"
+  },
+  "defectStatus": {
+    "open": "Open",
+    "in_progress": "In analysis",
+    "fixed": "Fixed",
+    "retest": "In retest",
+    "closed": "Closed",
+    "rejected": "Rejected"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "appType": {
+    "web": "Web application",
+    "sap_fiori": "SAP Fiori",
+    "sap_gui": "SAP GUI"
+  },
+  "library": {
+    "newTest": "New test",
+    "search": "Search tests…",
+    "empty": "No tests in this project yet.",
+    "appType": "Application type",
+    "appUrl": "Application URL",
+    "steps": "Steps",
+    "test": "Test",
+    "action": "Action",
+    "expected": "Expected result",
+    "actionPh": "What the tester does",
+    "expectedPh": "What should happen",
+    "addStep": "Add step",
+    "saved": "Saved."
+  },
+  "plan": {
+    "addTests": "Add tests",
+    "addN": "Add {{count}}",
+    "noTests": "No tests here yet. Add tests from the project library.",
+    "libraryEmpty": "This project's library is empty.",
+    "tester": "Tester",
+    "unassigned": "Unassigned",
+    "status": "Status",
+    "remove": "Remove",
+    "confirmRemove": "Remove this test from here? Its runs and history are removed too."
+  },
+  "run": {
+    "execution": "Execution",
+    "execute": "Run",
+    "open": "Open",
+    "start": "Start run",
+    "retest": "New run (retest)",
+    "history": "History",
+    "runN": "Run {{n}}",
+    "executedBy": "Run by",
+    "openApp": "Open the application",
+    "notStarted": "This test has not been run yet. Click \"Start run\".",
+    "notStartedOther": "This test has not been run yet.",
+    "noSteps": "This test has no steps. Add them in the library and start a new run.",
+    "progress": "{{done}} of {{total}} steps done",
+    "actualPh": "Actual result (optional)",
+    "actual": "Actual result",
+    "addEvidence": "Evidence",
+    "pasteHint": "Tip: click the step and paste (Ctrl+V) a screenshot.",
+    "finish": "Finish run",
+    "finishHint": "Mark every step to finish. The next tester is notified.",
+    "pendingSteps": "Some steps are still unmarked."
+  },
+  "defects": {
+    "new": "New defect",
+    "fromStep": "Create defect",
+    "title": "Title",
+    "steps": "Steps to reproduce",
+    "severity": "Severity",
+    "assignee": "Assignee",
+    "active": "Active",
+    "empty": "No defects match these filters.",
+    "retest": "Retest",
+    "reportedBy": "Reported by",
+    "viewRun": "View run",
+    "comments": "Comments",
+    "comment": "Comment",
+    "commentPh": "Write a comment…"
+  },
+  "myTests": {
+    "empty": "You have no assigned tests.",
+    "where": "Where"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications.",
+    "handoff": "Your turn to test: {{name}}"
+  }
 }

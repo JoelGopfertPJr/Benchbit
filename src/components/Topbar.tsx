@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useOrg } from '../context/OrgContext'
 import { LANGUAGES } from '../i18n'
 import { supabase } from '../lib/supabase'
+import { NotificationsBell } from './NotificationsBell'
 
 export function LanguageSwitch() {
   const { i18n, t } = useTranslation()
@@ -47,6 +48,7 @@ export function Topbar() {
         {role && <span className="badge">{t(`roles.${role}`)}</span>}
       </div>
       <div className="spacer" />
+      <NotificationsBell />
       <LanguageSwitch />
       <span className="muted small user">{session?.user.email}</span>
       <button type="button" className="btn ghost small" onClick={() => supabase.auth.signOut()}>{t('auth.signOut')}</button>

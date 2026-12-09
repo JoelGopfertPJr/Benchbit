@@ -18,6 +18,15 @@ Passo 1 do MVP (fundações multiempresa):
 - Criar, editar e apagar projetos, ciclos e cenários (Administrador e Gestor de testes).
 - Interface em português e inglês.
 
+Passo 2 do MVP (testes manuais):
+
+- Biblioteca de testes por projeto, com editor de steps (ação e resultado esperado).
+- Testes adicionados a ciclos e cenários, com ordem e testador atribuído.
+- Execução step a step (Passou, Falhou, Bloqueado), resultado obtido e evidências (upload ou colar captura de ecrã).
+- Defeitos criados a partir do step falhado, com passos para reproduzir, severidade, responsável, comentários e re-teste.
+- "Os meus testes", notificações na app e email ao testador seguinte (função `notify`, precisa de `RESEND_API_KEY`).
+- Convite de membros por email com perfil (função `invite-member`).
+
 ## Desenvolvimento local
 
 ```bash
@@ -28,7 +37,7 @@ npm run dev
 
 ## Base de dados
 
-As migrações estão em `supabase/migrations/` e já foram aplicadas ao projeto Supabase `benchbit`.
+As migrações estão em `supabase/migrations/` e as Edge Functions em `supabase/functions/`; ambas já foram aplicadas ao projeto Supabase `benchbit`.
 Cada tabela tem `org_id` e políticas RLS: membros leem os dados da sua empresa; só Administradores e Gestores de testes alteram a estrutura.
 
 ## Licença
