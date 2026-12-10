@@ -17,7 +17,8 @@
     "startDate": "Início",
     "endDate": "Fim",
     "noDescription": "Sem descrição.",
-    "all": "Todos"
+    "all": "Todos",
+    "close": "Fechar"
   },
   "auth": {
     "signIn": "Entrar",
@@ -57,7 +58,9 @@
     "defects": "Defeitos",
     "dashboard": "Dashboard",
     "admin": "Administração",
-    "main": "Menu principal"
+    "main": "Menu principal",
+    "reports": "Relatórios",
+    "help": "Ajuda"
   },
   "entity": {
     "project": "Projeto de testes",
@@ -236,7 +239,7 @@
   "recorder": {
     "title": "Gravação e reexecução",
     "installed": "Extensão ligada (v{{version}})",
-    "notInstalled": "Extensão BenchBit Recorder não detetada.",
+    "notInstalled": "Extensão BenchBit Recorder não detetada. Instale-a (Administração) e recarregue esta página.",
     "install": "Instalar",
     "help": "Grave as ações na aplicação (cliques, preenchimentos, seleções) com capturas de ecrã. Cada ação vira um step editável e o script pode ser reexecutado com um clique.",
     "record": "Gravar",
@@ -262,6 +265,87 @@
       "check": "Marcar",
       "press": "Tecla",
       "assertText": "Verificar texto"
-    }
+    },
+    "viewRecording": "Ver gravação",
+    "stepN": "Step {{n}} de {{total}}",
+    "noShot": "Este step não tem captura.",
+    "prev": "Anterior",
+    "next": "Seguinte",
+    "autoSaved": "Gravação importada e guardada."
+  },
+  "report": {
+    "runDocTitle": "Evidência de execução de teste",
+    "scopeDocTitle": "Relatório de testes",
+    "footer": "Gerado pelo BenchBit {{version}} em {{date}}",
+    "evidenceTitle": "Evidências por teste",
+    "where": "Localização",
+    "started": "Início",
+    "finished": "Fim",
+    "executedAt": "Executado em",
+    "attachments": "Anexos",
+    "evidence": "Evidência",
+    "company": "Empresa",
+    "result": "Resultado",
+    "generatedBy": "Gerado por",
+    "generatedAt": "Gerado em",
+    "steps": "Steps",
+    "passRate": "Taxa de sucesso",
+    "testsTable": "Testes",
+    "lastRun": "Última execução",
+    "signOff": "Aprovação",
+    "signTester": "Testador",
+    "signManager": "Gestor de testes",
+    "signBusiness": "Responsável do negócio",
+    "signQuality": "Garantia de qualidade",
+    "loadingImages": "A carregar evidências ({{n}}/{{total}})…",
+    "loadingTest": "A preparar {{name}}…",
+    "word": "Word",
+    "pdf": "PDF",
+    "docEvidence": "Documento de evidência",
+    "title": "Relatórios e evidências",
+    "intro": "Gere a documentação de testes com o logótipo da empresa, pronta para apresentar ao cliente.",
+    "scope": "Âmbito",
+    "includeEvidence": "Incluir as evidências (steps e capturas) de cada teste",
+    "generate": "Gerar",
+    "generating": "A gerar…",
+    "done": "Documento gerado.",
+    "pickProject": "Escolha um projeto.",
+    "noLogo": "Sem logótipo: carregue-o em Administração para aparecer nos documentos.",
+    "runsTitle": "Evidências por execução",
+    "noRuns": "Ainda não há execuções neste âmbito."
+  },
+  "help": {
+    "title": "Como usar o BenchBit",
+    "version": "Versão {{version}}",
+    "sections": [
+      {
+        "title": "1. Estruturar",
+        "text": "Crie um Projeto de testes no menu lateral e, se quiser, Ciclos (ex.: UAT, Regressão) e Cenários (ex.: Lead to Opportunity)."
+      },
+      {
+        "title": "2. Escrever ou gravar testes",
+        "text": "Na Biblioteca de testes, crie o teste com o URL da aplicação. Escreva os steps (ação e resultado esperado) ou carregue em Gravar: execute o processo na aplicação e carregue em Parar. Cada ação vira um step editável, guardado automaticamente, com a captura de ecrã. Use Ver gravação para rever e Reproduzir para repetir."
+      },
+      {
+        "title": "3. Atribuir testadores",
+        "text": "No editor, escolha o testador de cada step (ou deixe o testador do teste). No ciclo ou cenário, adicione os testes da biblioteca e atribua o testador de cada teste."
+      },
+      {
+        "title": "4. Executar",
+        "text": "Em Os meus testes ou no cenário, abra Executar. Marque cada step como Passou, Falhou ou Bloqueado e cole capturas (Ctrl+V). Se o teste tem gravação, Reproduzir automaticamente executa os steps e guarda capturas antes e depois. Quando termina, o testador seguinte recebe aviso."
+      },
+      {
+        "title": "5. Registar defeitos",
+        "text": "Num step falhado, crie o defeito: já vem com os passos para reproduzir. Acompanhe-o em Defeitos e peça re-teste quando estiver corrigido."
+      },
+      {
+        "title": "6. Acompanhar",
+        "text": "O Dashboard mostra testes, steps e defeitos por estado, e o progresso de cada testador, por projeto e ciclo."
+      },
+      {
+        "title": "7. Documentar",
+        "text": "Em Relatórios, gere em Word ou PDF o relatório do projeto, ciclo ou cenário (com as evidências de cada teste) ou a evidência de uma execução. Os documentos levam o logótipo da empresa definido em Administração."
+      }
+    ]
   }
 }

@@ -13,6 +13,8 @@ import { SetPasswordPage } from './pages/SetPasswordPage'
 import { TestEditorPage } from './pages/TestEditorPage'
 import { AdminPage } from './pages/AdminPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { HelpPage } from './pages/HelpPage'
+import { ReportsPage } from './pages/ReportsPage'
 import { LibraryPage } from './pages/LibraryPage'
 import { LoginPage } from './pages/LoginPage'
 import { MembersPage } from './pages/MembersPage'
@@ -48,6 +50,8 @@ function Gate() {
               <Route path="/set-password" element={<SetPasswordPage />} />
               <Route path="/members" element={<MembersPage />} />
               <Route path="/admin" element={<AdminPage />} />
+              <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/help" element={<HelpPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

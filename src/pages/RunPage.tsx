@@ -9,6 +9,9 @@ import { useOrg } from '../context/OrgContext'
 import { useTree } from '../context/TreeContext'
 import { signedUrls, uploadEvidence } from '../lib/evidence'
 import { dataUrlToFile, detectRecorder, replay, type Automation } from '../lib/recorder'
+import { buildRunEvidence } from '../lib/report/build'
+import { useReport } from '../lib/report/useReport'
+import { DocButtons } from './ReportsPage'
 import { supabase } from '../lib/supabase'
 import {
   canEditStructure, memberLabel, type CycleTest, type Defect, type Evidence, type RunStep, type StepStatus, type TestRun,
@@ -38,6 +41,7 @@ export function RunPage() {
   const [ownsSteps, setOwnsSteps] = useState(false)
   const [recorder, setRecorder] = useState<string | null>(null)
   const [replaying, setReplaying] = useState(false)
+  const report = useReport()
 
   const loadHeader = useCallback(async () => {
     const [{ data: c }, { data: r }, { data: d }] = await Promise.all([
@@ -183,6 +187,11 @@ export function RunPage() {
                 ))}
               </select>
             )}
+            {run && (
+              <DocButtons busy={!!report.progress}
+                onWord={() => report.run((c) => buildRunEvidence(c, ct, run), 'docx')}
+                onPdf={() => report.run((c) => buildRunEvidence(c, ct, run), 'pdf')} />
+            )}
             {canStart && !runs.some((r) => !r.finished_at) && (
               <button type="button" className="btn primary small" disabled={busy} onClick={start}>
                 {runs.length ? t('run.retest') : t('run.start')}
@@ -198,6 +207,7 @@ export function RunPage() {
       </div>
 
       {error && <p className="error">{error}</p>}
+      {(report.progress || report.error) && <p className={report.error ? 'error small' : 'muted small'}>{report.error ?? report.progress}</p>}
 
       {!run ? (
         <div className="placeholder">{canStart ? t('run.notStarted') : t('run.notStartedOther')}</div>

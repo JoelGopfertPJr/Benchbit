@@ -1,7 +1,7 @@
 {
   "name": "benchbit",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,8 +12,10 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
+    "docx": "^9.16.2",
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.3.1",
+    "jspdf": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",

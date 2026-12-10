@@ -190,7 +190,7 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
         return reply({ ok: true, version: VERSION, recording: !!(await getState()) })
       case 'startRecording': {
         const tab = await chrome.tabs.create({ url: msg.url, active: true })
-        await setState({ tabId: tab.id, appTabId: sender.tab?.id ?? null, steps: [{ kind: 'goto', value: msg.url, label: msg.url }] })
+        await setState({ tabId: tab.id, appTabId: sender.tab?.id ?? null, testId: msg.testId ?? null, steps: [{ kind: 'goto', value: msg.url, label: msg.url }] })
         await waitComplete(tab.id)
         await injectRecorder(tab.id)
         await sleep(400)
@@ -207,7 +207,7 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
       case 'recordingStatus': {
         await queue
         const rec = await getState()
-        return reply({ ok: true, recording: !!rec, count: rec?.steps.length ?? 0, stopped: !!rec?.stopped || !!rec?.closed })
+        return reply({ ok: true, recording: !!rec, testId: rec?.testId ?? null, count: rec?.steps.length ?? 0, stopped: !!rec?.stopped || !!rec?.closed })
       }
       case 'stopRecording': {
         await queue

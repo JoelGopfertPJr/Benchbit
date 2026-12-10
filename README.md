@@ -36,6 +36,12 @@ Passo 3 do MVP (dashboard, testador por step, gravação e reexecução):
 - Administração: nome da empresa, logótipo (bucket `logos`) e downloads da extensão e dos scripts SAP GUI (`tools/sap-gui/`, para mais tarde).
 - `npm run zip` gera `public/benchbit-recorder.zip` e `public/benchbit-sapgui.zip`.
 
+Passo 4 e versão 1.0:
+
+- Gravações guardadas automaticamente ao importar, com "Ver gravação" (captura de cada step) e retoma da gravação se a página for recarregada.
+- Relatórios (menu superior): relatório do projeto, ciclo ou cenário (indicadores, testes, por testador, defeitos e, opcionalmente, as evidências de cada teste) e evidência de cada execução, em Word e PDF, com o logótipo da empresa e área de aprovação. Também disponível na página da execução.
+- Página de Ajuda com o fluxo de trabalho e versão 1.0 no topo.
+
 ## Desenvolvimento local
 
 ```bash

@@ -36,6 +36,50 @@ export function ScriptFields({ automation, editable, onChange }: { automation: A
   )
 }
 
+/** Visualizador da gravação: percorre os steps com a captura feita no momento da gravação */
+export function RecordingViewer({ index, steps, shots, onMove, onClose }: {
+  index: number
+  steps: Draft[]
+  shots: Record<string, string>
+  onMove: (i: number) => void
+  onClose: () => void
+}) {
+  const { t } = useTranslation()
+  const s = steps[index]
+  const url = s.screenshot_path ? shots[s.screenshot_path] : undefined
+  const go = (d: number) => {
+    let i = index + d
+    while (i >= 0 && i < steps.length && !(steps[i].screenshot_path && shots[steps[i].screenshot_path!])) i += d
+    if (i >= 0 && i < steps.length) onMove(i)
+  }
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') go(1)
+      else if (e.key === 'ArrowLeft') go(-1)
+      else if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  })
+  return (
+    <div className="modal-backdrop" onMouseDown={onClose}>
+      <div className="viewer" role="dialog" aria-modal="true" aria-label={t('recorder.viewRecording')} onMouseDown={(e) => e.stopPropagation()}>
+        <div className="viewer-head">
+          <strong>{t('recorder.stepN', { n: index + 1, total: steps.length })}</strong>
+          <span>{s.action}</span>
+          <button type="button" className="icon-btn dark" onClick={onClose} aria-label={t('common.close')}>✕</button>
+        </div>
+        {url ? <img src={url} alt="" /> : <div className="placeholder">{t('recorder.noShot')}</div>}
+        <div className="viewer-foot">
+          <button type="button" className="btn ghost small" onClick={() => go(-1)}>← {t('recorder.prev')}</button>
+          {s.expected_result && <span className="muted small">{t('library.expected')}: {s.expected_result}</span>}
+          <button type="button" className="btn ghost small" onClick={() => go(1)}>{t('recorder.next')} →</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function RecorderPanel({ test, steps, editable, dirty, onImport }: {
   test: Test
   steps: Draft[]
@@ -54,9 +98,20 @@ export function RecorderPanel({ test, steps, editable, dirty, onImport }: {
   const stopping = useRef(false)
   const scripted = steps.filter((s) => s.automation)
 
+  // Ao abrir o editor, retoma uma gravação deste teste que ainda esteja na extensão (ex.: página recarregada)
   useEffect(() => {
-    void detectRecorder().then(setVersion)
-  }, [])
+    void detectRecorder().then(async (v) => {
+      setVersion(v)
+      if (!v) return
+      try {
+        const s = await recordingStatus()
+        if (s.recording && s.testId === test.id) {
+          setCount(s.count)
+          setRecording(true)
+        }
+      } catch { /* sem gravação */ }
+    })
+  }, [test.id])
 
   const finish = async () => {
     if (stopping.current) return
@@ -105,7 +160,7 @@ export function RecorderPanel({ test, steps, editable, dirty, onImport }: {
     setError(null)
     if (!test.app_url) return setError(t('recorder.needUrl'))
     try {
-      const r = await startRecording(test.app_url)
+      const r = await startRecording(test.app_url, test.id)
       if (!r.ok) return setError(r.error ?? 'erro')
       setCount(1)
       setRecording(true)

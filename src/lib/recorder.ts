@@ -55,8 +55,8 @@ export async function detectRecorder(): Promise<string | null> {
   }
 }
 
-export const startRecording = (url: string) => send<{ ok: boolean; error?: string }>({ type: 'startRecording', url })
-export const recordingStatus = () => send<{ ok: boolean; recording: boolean; count: number; stopped: boolean }>({ type: 'recordingStatus' }, 2000)
+export const startRecording = (url: string, testId: string) => send<{ ok: boolean; error?: string }>({ type: 'startRecording', url, testId })
+export const recordingStatus = () => send<{ ok: boolean; recording: boolean; testId: string | null; count: number; stopped: boolean }>({ type: 'recordingStatus' }, 2000)
 export const stopRecording = () => send<{ ok: boolean; steps: RecordedStep[] }>({ type: 'stopRecording' })
 export const replay = (url: string | null, steps: Automation[]) =>
   send<{ ok: boolean; results: ReplayResult[]; error?: string }>({ type: 'replay', url, steps })

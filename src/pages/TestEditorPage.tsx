@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useMembers } from '../context/MembersContext'
 import { useOrg } from '../context/OrgContext'
 import { useTree } from '../context/TreeContext'
-import { RecorderPanel, ScriptFields } from '../components/RecorderPanel'
+import { RecorderPanel, RecordingViewer, ScriptFields } from '../components/RecorderPanel'
 import type { Automation } from '../lib/recorder'
 import { supabase } from '../lib/supabase'
 import { canEditStructure, memberLabel, type Test, type TestStep } from '../lib/types'
@@ -27,6 +27,8 @@ export function TestEditorPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
+  const [shots, setShots] = useState<Record<string, string>>({})
+  const [viewer, setViewer] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     const [{ data: tt }, { data: ss }] = await Promise.all([
@@ -35,6 +37,13 @@ export function TestEditorPage() {
     ])
     setTest(tt as Test)
     setSaved((ss ?? []) as TestStep[])
+    const withShot = ((ss ?? []) as TestStep[]).filter((x) => x.screenshot_path)
+    if (withShot.length) {
+      const { data } = await supabase.storage.from('evidence').createSignedUrls(withShot.map((x) => x.screenshot_path!), 3600)
+      const m: Record<string, string> = {}
+      data?.forEach((d, i) => { if (d.signedUrl) m[withShot[i].screenshot_path!] = d.signedUrl })
+      setShots(m)
+    }
     setSteps(((ss ?? []) as TestStep[]).map((s) => ({
       id: s.id, action: s.action, expected_result: s.expected_result ?? '', assigned_to: s.assigned_to, automation: s.automation, screenshot_path: s.screenshot_path,
     })))
@@ -63,10 +72,10 @@ export function TestEditorPage() {
     setDirty(true)
   }
 
-  const save = async () => {
+  const save = async (list: Draft[] = steps) => {
     setBusy(true)
     setMessage(null)
-    const valid = steps.filter((s) => s.action.trim())
+    const valid = list.filter((s) => s.action.trim())
     const keep = new Set(valid.filter((s) => s.id).map((s) => s.id))
     const removed = saved.filter((s) => !keep.has(s.id)).map((s) => s.id)
     if (removed.length) await supabase.from('test_steps').delete().in('id', removed)
@@ -124,10 +133,13 @@ export function TestEditorPage() {
       <section>
         <div className="section-head">
           <h2>{t('library.steps')} ({steps.length})</h2>
+          {steps.some((x) => x.screenshot_path && shots[x.screenshot_path]) && (
+            <button type="button" className="btn ghost small" onClick={() => setViewer(steps.findIndex((x) => x.screenshot_path && shots[x.screenshot_path]))}>▶ {t('recorder.viewRecording')}</button>
+          )}
           {editable && (
             <div className="title-actions">
               {message && <span className="small muted">{message}</span>}
-              <button type="button" className="btn primary small" disabled={!dirty || busy} onClick={save}>{t('common.save')}</button>
+              <button type="button" className="btn primary small" disabled={!dirty || busy} onClick={() => save()}>{t('common.save')}</button>
             </div>
           )}
         </div>
@@ -139,6 +151,11 @@ export function TestEditorPage() {
                 <td className="muted">{i + 1}</td>
                 <td>
                   {editable ? <textarea rows={2} value={s.action} onChange={(e) => change(i, { action: e.target.value })} placeholder={t('library.actionPh')} /> : s.action}
+                  {s.screenshot_path && shots[s.screenshot_path] && (
+                    <button type="button" className="thumb small-thumb" title={t('recorder.viewRecording')} onClick={() => setViewer(i)}>
+                      <img src={shots[s.screenshot_path]} alt="" />
+                    </button>
+                  )}
                   {s.automation && <ScriptFields automation={s.automation} editable={editable} onChange={(a) => change(i, { automation: a })} />}
                 </td>
                 <td>{editable ? <textarea rows={2} value={s.expected_result} onChange={(e) => change(i, { expected_result: e.target.value })} placeholder={t('library.expectedPh')} /> : s.expected_result}</td>
@@ -174,7 +191,22 @@ export function TestEditorPage() {
           steps={steps}
           editable={editable}
           dirty={dirty}
-          onImport={(drafts) => { setSteps((s) => [...s, ...drafts]); setDirty(true) }}
+          onImport={(drafts) => {
+            // A gravação fica guardada logo ao importar, para não se perder
+            const all = [...steps, ...drafts]
+            setSteps(all)
+            void save(all)
+          }}
+        />
+      )}
+
+      {viewer !== null && steps[viewer] && (
+        <RecordingViewer
+          index={viewer}
+          steps={steps}
+          shots={shots}
+          onMove={setViewer}
+          onClose={() => setViewer(null)}
         />
       )}
 
