@@ -1,0 +1,399 @@
+{
+  "app": {
+    "tagline": "Planear, executar e documentar testes de sistemas de gestão"
+  },
+  "common": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "create": "Criar",
+    "loading": "A carregar…",
+    "name": "Nome",
+    "description": "Descrição",
+    "optional": "opcional",
+    "error": "Ocorreu um erro",
+    "edit": "Editar",
+    "delete": "Apagar",
+    "confirmDelete": "Apagar \"{{name}}\" e tudo o que contém?",
+    "startDate": "Início",
+    "endDate": "Fim",
+    "noDescription": "Sem descrição.",
+    "all": "Todos",
+    "close": "Fechar"
+  },
+  "auth": {
+    "signIn": "Entrar",
+    "signUp": "Criar conta",
+    "signOut": "Sair",
+    "email": "Email",
+    "password": "Palavra-passe",
+    "fullName": "Nome completo",
+    "noAccount": "Ainda não tem conta?",
+    "haveAccount": "Já tem conta?",
+    "checkEmail": "Conta criada. Confirme o seu email através do link que enviámos e depois entre.",
+    "invalid": "Email ou palavra-passe inválidos.",
+    "setPassword": "Definir palavra-passe",
+    "setPasswordText": "Defina a palavra-passe para entrar no BenchBit nas próximas vezes.",
+    "forgot": "Esqueceu-se da palavra-passe?",
+    "resetSent": "Enviámos um email com o link para definir uma nova palavra-passe."
+  },
+  "onboarding": {
+    "title": "Crie a sua empresa",
+    "text": "O BenchBit organiza os testes por empresa. Cada empresa só vê os seus próprios dados. Vai ser o administrador.",
+    "orgName": "Nome da empresa"
+  },
+  "roles": {
+    "org_admin": "Administrador",
+    "test_manager": "Gestor de testes",
+    "tester": "Testador",
+    "viewer": "Leitor"
+  },
+  "nav": {
+    "projects": "Projetos de testes",
+    "newProject": "Novo projeto",
+    "library": "Biblioteca de testes",
+    "members": "Membros",
+    "noProjects": "Ainda não há projetos.",
+    "unassignedScenarios": "Cenários sem ciclo",
+    "myTests": "Os meus testes",
+    "defects": "Defeitos",
+    "dashboard": "Dashboard",
+    "admin": "Administração",
+    "main": "Menu principal",
+    "reports": "Relatórios",
+    "help": "Ajuda",
+    "expandAll": "Expandir tudo",
+    "collapseAll": "Encolher tudo"
+  },
+  "entity": {
+    "project": "Projeto de testes",
+    "cycle": "Ciclo de testes",
+    "scenario": "Cenário de testes",
+    "newCycle": "Novo ciclo",
+    "newScenario": "Novo cenário",
+    "cycles": "Ciclos",
+    "scenarios": "Cenários",
+    "tests": "Testes",
+    "noCycles": "Este projeto ainda não tem ciclos.",
+    "noScenarios": "Ainda não há cenários.",
+    "cycleOptional": "Ciclo (opcional)",
+    "noCycle": "Sem ciclo",
+    "appUrl": "URL do sistema em teste",
+    "appUrlHelp": "Fica preenchido por defeito em cada teste novo deste projeto."
+  },
+  "members": {
+    "title": "Membros da empresa",
+    "role": "Perfil",
+    "you": "você",
+    "invite": "Convidar",
+    "invited": "Convite enviado para {{email}}.",
+    "added": "{{email}} foi adicionado à empresa.",
+    "remove": "Remover",
+    "confirmRemove": "Remover {{name}} da empresa?",
+    "rolesHelp": "Administrador: tudo, incluindo membros. Gestor de testes: planeia e atribui testes. Testador: executa os testes atribuídos e regista defeitos. Leitor: só consulta."
+  },
+  "lang": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "status": {
+    "not_run": "Por executar",
+    "in_progress": "Em curso",
+    "passed": "Passou",
+    "failed": "Falhou",
+    "blocked": "Bloqueado"
+  },
+  "stepStatus": {
+    "passed": "Passou",
+    "failed": "Falhou",
+    "blocked": "Bloqueado"
+  },
+  "defectStatus": {
+    "open": "Aberto",
+    "in_progress": "Em análise",
+    "fixed": "Corrigido",
+    "retest": "Em re-teste",
+    "closed": "Fechado",
+    "rejected": "Rejeitado"
+  },
+  "severity": {
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "critical": "Crítica"
+  },
+  "appType": {
+    "web": "Aplicação web",
+    "sap_fiori": "SAP Fiori",
+    "sap_gui": "SAP GUI"
+  },
+  "library": {
+    "newTest": "Novo teste",
+    "search": "Procurar testes…",
+    "empty": "Ainda não há testes neste projeto.",
+    "appType": "Tipo de aplicação",
+    "appUrl": "URL da aplicação",
+    "steps": "Steps",
+    "test": "Teste",
+    "action": "Ação",
+    "expected": "Resultado esperado",
+    "actionPh": "O que o testador faz",
+    "expectedPh": "O que deve acontecer",
+    "addStep": "Adicionar step",
+    "saved": "Guardado.",
+    "testTester": "Testador do teste"
+  },
+  "plan": {
+    "addTests": "Adicionar testes",
+    "addN": "Adicionar {{count}}",
+    "noTests": "Ainda não há testes aqui. Adicione testes da biblioteca do projeto.",
+    "libraryEmpty": "A biblioteca deste projeto está vazia.",
+    "tester": "Testador",
+    "unassigned": "Sem testador",
+    "status": "Estado",
+    "remove": "Remover",
+    "confirmRemove": "Remover este teste daqui? A execução e o histórico também são removidos.",
+    "newTestHint": "Crie um teste na biblioteca e ele fica já selecionado."
+  },
+  "run": {
+    "execution": "Execução",
+    "execute": "Executar",
+    "open": "Abrir",
+    "start": "Iniciar execução",
+    "retest": "Nova execução (re-teste)",
+    "history": "Histórico",
+    "runN": "Execução {{n}}",
+    "executedBy": "Executado por",
+    "openApp": "Abrir a aplicação",
+    "notStarted": "Este teste ainda não foi executado. Clique em \"Iniciar execução\".",
+    "notStartedOther": "Este teste ainda não foi executado.",
+    "noSteps": "Este teste não tem steps. Acrescente-os na biblioteca e inicie uma nova execução.",
+    "progress": "{{done}} de {{total}} steps executados",
+    "actualPh": "Resultado obtido (opcional)",
+    "actual": "Resultado obtido",
+    "addEvidence": "Evidência",
+    "pasteHint": "Dica: clique no step e cole (Ctrl+V) uma captura de ecrã.",
+    "finish": "Terminar execução",
+    "finishHint": "Marque todos os steps para terminar. O testador seguinte é avisado.",
+    "pendingSteps": "Ainda há steps por marcar.",
+    "autoRun": "Reproduzir automaticamente",
+    "autoHint": "{{n}} steps têm script gravado: podem ser executados pela extensão, com capturas antes e depois.",
+    "autoOk": "Executado automaticamente sem erros.",
+    "autoFail": "Falhou na reexecução automática.",
+    "scripted": "Step automatizado"
+  },
+  "defects": {
+    "new": "Novo defeito",
+    "fromStep": "Criar defeito",
+    "title": "Título",
+    "steps": "Passos para reproduzir",
+    "severity": "Severidade",
+    "assignee": "Responsável",
+    "active": "Ativos",
+    "empty": "Não há defeitos com estes filtros.",
+    "retest": "Re-testar",
+    "reportedBy": "Reportado por",
+    "viewRun": "Ver execução",
+    "comments": "Comentários",
+    "comment": "Comentar",
+    "commentPh": "Escreva um comentário…"
+  },
+  "myTests": {
+    "empty": "Não tem testes atribuídos.",
+    "where": "Onde"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "empty": "Sem notificações.",
+    "handoff": "É a sua vez de testar: {{name}}",
+    "step_handoff": "É a sua vez num step: {{name}}"
+  },
+  "dashboard": {
+    "title": "Dashboard de testes",
+    "testsPlanned": "Testes planeados",
+    "testsExecuted": "Testes executados",
+    "stepsPlanned": "Steps planeados",
+    "stepsExecuted": "Steps executados",
+    "defectsOpen": "Defeitos abertos",
+    "testsByStatus": "Testes por estado",
+    "stepsByStatus": "Steps por estado",
+    "defectsByStatus": "Defeitos por estado",
+    "seeDefects": "Ver defeitos",
+    "byTester": "Por testador",
+    "noTests": "Ainda não há testes planeados nos ciclos.",
+    "planned": "Planeados",
+    "started": "Iniciados",
+    "passed": "Concluídos com sucesso",
+    "withDefect": "Com defeito",
+    "remaining": "Por iniciar",
+    "progress": "Progresso"
+  },
+  "admin": {
+    "company": "Empresa",
+    "logo": "Logótipo",
+    "logoHelp": "Aparece nos documentos de evidência (Word/PDF). PNG, JPG, SVG ou WebP até 2 MB.",
+    "uploadLogo": "Carregar logótipo",
+    "logoSaved": "Logótipo guardado.",
+    "onlyAdmins": "Só os administradores da empresa podem alterar estas definições.",
+    "recorder": "Gravador de testes (extensão do Chrome)",
+    "recorderHelp": "Descarregue o ficheiro, descompacte-o, abra chrome://extensions, ative o \"Modo de programador\" e clique em \"Carregar expandida\" escolhendo a pasta. Depois use Gravar e Reproduzir no editor de testes.",
+    "downloadRecorder": "Descarregar extensão",
+    "sapGui": "Script de gravação SAP GUI (para mais tarde)",
+    "sapGuiHelp": "Script VBScript que regista as ações do SAP GUI (SAP GUI Scripting) num ficheiro JSON compatível com o BenchBit. Requer o scripting ativo no servidor e no cliente SAP.",
+    "downloadSapGui": "Descarregar script SAP GUI"
+  },
+  "recorder": {
+    "title": "Gravação e reexecução",
+    "installed": "Extensão ligada (v{{version}})",
+    "notInstalled": "Extensão BenchBit Recorder não detetada. Instale-a (Administração) e recarregue esta página.",
+    "install": "Instalar",
+    "help": "Grave as ações na aplicação (cliques, preenchimentos, seleções) com capturas de ecrã. Cada ação vira um step editável e o script pode ser reexecutado com um clique.",
+    "record": "Gravar",
+    "recording": "A gravar… {{count}} ações",
+    "stopImport": "Parar e importar",
+    "play": "Reproduzir",
+    "working": "A trabalhar…",
+    "unsaved": "Há alterações por guardar; a reprodução usa a versão no ecrã.",
+    "needUrl": "Defina o URL da aplicação no teste antes de gravar.",
+    "before": "Antes",
+    "after": "Depois",
+    "stoppedAt": "A reprodução parou no step {{n}}.",
+    "kind": "Ação",
+    "selector": "Seletor do elemento",
+    "value": "Valor",
+    "secretPh": "Palavra-passe (não é gravada)",
+    "removeScript": "Remover script deste step",
+    "kinds": {
+      "goto": "Abrir URL",
+      "click": "Clicar",
+      "fill": "Preencher",
+      "select": "Selecionar",
+      "check": "Marcar",
+      "press": "Tecla",
+      "assertText": "Verificar texto"
+    },
+    "viewRecording": "Ver gravação",
+    "stepN": "Step {{n}} de {{total}}",
+    "noShot": "Este step não tem captura.",
+    "prev": "Anterior",
+    "next": "Seguinte",
+    "autoSaved": "Gravação importada e guardada."
+  },
+  "report": {
+    "runDocTitle": "Evidência de execução de teste",
+    "scopeDocTitle": "Relatório de testes",
+    "footer": "Gerado pelo BenchBit {{version}} em {{date}}",
+    "evidenceTitle": "Evidências por teste",
+    "where": "Localização",
+    "started": "Início",
+    "finished": "Fim",
+    "executedAt": "Executado em",
+    "attachments": "Anexos",
+    "evidence": "Evidência",
+    "company": "Empresa",
+    "result": "Resultado",
+    "generatedBy": "Gerado por",
+    "generatedAt": "Gerado em",
+    "steps": "Steps",
+    "passRate": "Taxa de sucesso",
+    "testsTable": "Testes",
+    "lastRun": "Última execução",
+    "signOff": "Aprovação",
+    "signTester": "Testador",
+    "signManager": "Gestor de testes",
+    "signBusiness": "Responsável do negócio",
+    "signQuality": "Garantia de qualidade",
+    "loadingImages": "A carregar evidências ({{n}}/{{total}})…",
+    "loadingTest": "A preparar {{name}}…",
+    "word": "Word",
+    "pdf": "PDF",
+    "docEvidence": "Documento de evidência",
+    "title": "Relatórios e evidências",
+    "intro": "Gere a documentação de testes com o logótipo da empresa, pronta para apresentar ao cliente.",
+    "scope": "Âmbito",
+    "includeEvidence": "Incluir as evidências (steps e capturas) de cada teste",
+    "generate": "Gerar",
+    "generating": "A gerar…",
+    "done": "Documento gerado.",
+    "pickProject": "Escolha um projeto.",
+    "noLogo": "Sem logótipo: carregue-o em Administração para aparecer nos documentos.",
+    "runsTitle": "Evidências por execução",
+    "noRuns": "Ainda não há execuções neste âmbito."
+  },
+  "help": {
+    "title": "Como usar o BenchBit",
+    "version": "Versão {{version}}",
+    "sections": [
+      {
+        "title": "1. Estruturar",
+        "text": "Crie um Projeto de testes no menu lateral e, se quiser, Ciclos (ex.: UAT, Regressão) e Cenários (ex.: Lead to Opportunity)."
+      },
+      {
+        "title": "2. Escrever ou gravar testes",
+        "text": "Na Biblioteca de testes, crie o teste com o URL da aplicação. Escreva os steps (ação e resultado esperado) ou carregue em Gravar: execute o processo na aplicação e carregue em Parar. Cada ação vira um step editável, guardado automaticamente, com a captura de ecrã. Use Ver gravação para rever e Reproduzir para repetir."
+      },
+      {
+        "title": "3. Atribuir testadores",
+        "text": "No editor, escolha o testador de cada step (ou deixe o testador do teste). No ciclo ou cenário, adicione os testes da biblioteca e atribua o testador de cada teste."
+      },
+      {
+        "title": "4. Executar",
+        "text": "Em Os meus testes ou no cenário, abra Executar. Marque cada step como Passou, Falhou ou Bloqueado e cole capturas (Ctrl+V). Se o teste tem gravação, Reproduzir automaticamente executa os steps e guarda capturas antes e depois. Quando termina, o testador seguinte recebe aviso."
+      },
+      {
+        "title": "5. Registar defeitos",
+        "text": "Num step falhado, crie o defeito: já vem com os passos para reproduzir. Acompanhe-o em Defeitos e peça re-teste quando estiver corrigido."
+      },
+      {
+        "title": "6. Acompanhar",
+        "text": "O Dashboard mostra testes, steps e defeitos por estado, e o progresso de cada testador, por projeto e ciclo."
+      },
+      {
+        "title": "7. Documentar",
+        "text": "Em Relatórios, gere em Word ou PDF o relatório do projeto, ciclo ou cenário (com as evidências de cada teste) ou a evidência de uma execução. Os documentos levam o logótipo da empresa definido em Administração."
+      }
+    ],
+    "flowTitle": "Fluxo de trabalho",
+    "flowIntro": "Do projeto ao documento de evidências: quem faz cada passo e onde, no BenchBit.",
+    "guideTitle": "Passo a passo",
+    "flow": {
+      "lanes": [
+        "Gestor de testes",
+        "Testador",
+        "Gestor e cliente"
+      ],
+      "steps": [
+        [
+          "1. Estruturar",
+          "Menu lateral"
+        ],
+        [
+          "2. Criar ou gravar",
+          "Biblioteca de testes"
+        ],
+        [
+          "3. Planear",
+          "Cenário › Adicionar"
+        ],
+        [
+          "4. Executar",
+          "Os meus testes"
+        ],
+        [
+          "5. Defeitos",
+          "Step falhado"
+        ],
+        [
+          "6. Acompanhar",
+          "Dashboard"
+        ],
+        [
+          "7. Documentar",
+          "Relatórios › Word/PDF"
+        ]
+      ],
+      "notify": "aviso ao testador",
+      "retest": "corrigido: re-teste",
+      "results": "resultados"
+    }
+  }
+}

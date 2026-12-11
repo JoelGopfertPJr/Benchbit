@@ -1,0 +1,399 @@
+{
+  "app": {
+    "tagline": "Plan, run and document tests for business systems"
+  },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "create": "Create",
+    "loading": "Loading…",
+    "name": "Name",
+    "description": "Description",
+    "optional": "optional",
+    "error": "Something went wrong",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirmDelete": "Delete \"{{name}}\" and everything inside it?",
+    "startDate": "Start",
+    "endDate": "End",
+    "noDescription": "No description.",
+    "all": "All",
+    "close": "Close"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "signOut": "Sign out",
+    "email": "Email",
+    "password": "Password",
+    "fullName": "Full name",
+    "noAccount": "No account yet?",
+    "haveAccount": "Already have an account?",
+    "checkEmail": "Account created. Confirm your email with the link we sent, then sign in.",
+    "invalid": "Invalid email or password.",
+    "setPassword": "Set password",
+    "setPasswordText": "Set a password to sign in to BenchBit next time.",
+    "forgot": "Forgot your password?",
+    "resetSent": "We sent you an email with a link to set a new password."
+  },
+  "onboarding": {
+    "title": "Create your company",
+    "text": "BenchBit organises tests by company. Each company only sees its own data. You will be the administrator.",
+    "orgName": "Company name"
+  },
+  "roles": {
+    "org_admin": "Administrator",
+    "test_manager": "Test manager",
+    "tester": "Tester",
+    "viewer": "Viewer"
+  },
+  "nav": {
+    "projects": "Test projects",
+    "newProject": "New project",
+    "library": "Test library",
+    "members": "Members",
+    "noProjects": "No projects yet.",
+    "unassignedScenarios": "Scenarios without cycle",
+    "myTests": "My tests",
+    "defects": "Defects",
+    "dashboard": "Dashboard",
+    "admin": "Administration",
+    "main": "Main menu",
+    "reports": "Reports",
+    "help": "Help",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
+  },
+  "entity": {
+    "project": "Test project",
+    "cycle": "Test cycle",
+    "scenario": "Test scenario",
+    "newCycle": "New cycle",
+    "newScenario": "New scenario",
+    "cycles": "Cycles",
+    "scenarios": "Scenarios",
+    "tests": "Tests",
+    "noCycles": "This project has no cycles yet.",
+    "noScenarios": "No scenarios yet.",
+    "cycleOptional": "Cycle (optional)",
+    "noCycle": "No cycle",
+    "appUrl": "System under test URL",
+    "appUrlHelp": "Pre-filled on every new test of this project."
+  },
+  "members": {
+    "title": "Company members",
+    "role": "Role",
+    "you": "you",
+    "invite": "Invite",
+    "invited": "Invitation sent to {{email}}.",
+    "added": "{{email}} was added to the company.",
+    "remove": "Remove",
+    "confirmRemove": "Remove {{name}} from the company?",
+    "rolesHelp": "Administrator: everything, including members. Test manager: plans and assigns tests. Tester: runs assigned tests and logs defects. Viewer: read only."
+  },
+  "lang": {
+    "pt": "Português",
+    "en": "English"
+  },
+  "status": {
+    "not_run": "Not run",
+    "in_progress": "In progress",
+    "passed": "Passed",
+    "failed": "Failed",
+    "blocked": "Blocked"
+  },
+  "stepStatus": {
+    "passed": "Pass",
+    "failed": "Fail",
+    "blocked": "Blocked"
+  },
+  "defectStatus": {
+    "open": "Open",
+    "in_progress": "In analysis",
+    "fixed": "Fixed",
+    "retest": "In retest",
+    "closed": "Closed",
+    "rejected": "Rejected"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "appType": {
+    "web": "Web application",
+    "sap_fiori": "SAP Fiori",
+    "sap_gui": "SAP GUI"
+  },
+  "library": {
+    "newTest": "New test",
+    "search": "Search tests…",
+    "empty": "No tests in this project yet.",
+    "appType": "Application type",
+    "appUrl": "Application URL",
+    "steps": "Steps",
+    "test": "Test",
+    "action": "Action",
+    "expected": "Expected result",
+    "actionPh": "What the tester does",
+    "expectedPh": "What should happen",
+    "addStep": "Add step",
+    "saved": "Saved.",
+    "testTester": "Test tester"
+  },
+  "plan": {
+    "addTests": "Add tests",
+    "addN": "Add {{count}}",
+    "noTests": "No tests here yet. Add tests from the project library.",
+    "libraryEmpty": "This project's library is empty.",
+    "tester": "Tester",
+    "unassigned": "Unassigned",
+    "status": "Status",
+    "remove": "Remove",
+    "confirmRemove": "Remove this test from here? Its runs and history are removed too.",
+    "newTestHint": "Create a test in the library and it comes already selected."
+  },
+  "run": {
+    "execution": "Execution",
+    "execute": "Run",
+    "open": "Open",
+    "start": "Start run",
+    "retest": "New run (retest)",
+    "history": "History",
+    "runN": "Run {{n}}",
+    "executedBy": "Run by",
+    "openApp": "Open the application",
+    "notStarted": "This test has not been run yet. Click \"Start run\".",
+    "notStartedOther": "This test has not been run yet.",
+    "noSteps": "This test has no steps. Add them in the library and start a new run.",
+    "progress": "{{done}} of {{total}} steps done",
+    "actualPh": "Actual result (optional)",
+    "actual": "Actual result",
+    "addEvidence": "Evidence",
+    "pasteHint": "Tip: click the step and paste (Ctrl+V) a screenshot.",
+    "finish": "Finish run",
+    "finishHint": "Mark every step to finish. The next tester is notified.",
+    "pendingSteps": "Some steps are still unmarked.",
+    "autoRun": "Replay automatically",
+    "autoHint": "{{n}} steps have a recorded script: the extension can run them, with before and after screenshots.",
+    "autoOk": "Run automatically with no errors.",
+    "autoFail": "Failed during automatic replay.",
+    "scripted": "Automated step"
+  },
+  "defects": {
+    "new": "New defect",
+    "fromStep": "Create defect",
+    "title": "Title",
+    "steps": "Steps to reproduce",
+    "severity": "Severity",
+    "assignee": "Assignee",
+    "active": "Active",
+    "empty": "No defects match these filters.",
+    "retest": "Retest",
+    "reportedBy": "Reported by",
+    "viewRun": "View run",
+    "comments": "Comments",
+    "comment": "Comment",
+    "commentPh": "Write a comment…"
+  },
+  "myTests": {
+    "empty": "You have no assigned tests.",
+    "where": "Where"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications.",
+    "handoff": "Your turn to test: {{name}}",
+    "step_handoff": "Your turn on a step: {{name}}"
+  },
+  "dashboard": {
+    "title": "Test dashboard",
+    "testsPlanned": "Tests planned",
+    "testsExecuted": "Tests executed",
+    "stepsPlanned": "Steps planned",
+    "stepsExecuted": "Steps executed",
+    "defectsOpen": "Open defects",
+    "testsByStatus": "Tests by status",
+    "stepsByStatus": "Steps by status",
+    "defectsByStatus": "Defects by status",
+    "seeDefects": "See defects",
+    "byTester": "By tester",
+    "noTests": "No tests planned in cycles yet.",
+    "planned": "Planned",
+    "started": "Started",
+    "passed": "Passed",
+    "withDefect": "With defect",
+    "remaining": "Not started",
+    "progress": "Progress"
+  },
+  "admin": {
+    "company": "Company",
+    "logo": "Logo",
+    "logoHelp": "Shown on evidence documents (Word/PDF). PNG, JPG, SVG or WebP up to 2 MB.",
+    "uploadLogo": "Upload logo",
+    "logoSaved": "Logo saved.",
+    "onlyAdmins": "Only company administrators can change these settings.",
+    "recorder": "Test recorder (Chrome extension)",
+    "recorderHelp": "Download the file, unzip it, open chrome://extensions, turn on \"Developer mode\" and click \"Load unpacked\", choosing the folder. Then use Record and Play in the test editor.",
+    "downloadRecorder": "Download extension",
+    "sapGui": "SAP GUI recording script (for later)",
+    "sapGuiHelp": "VBScript that records SAP GUI actions (SAP GUI Scripting) into a BenchBit-compatible JSON file. Needs scripting enabled on the SAP server and client.",
+    "downloadSapGui": "Download SAP GUI script"
+  },
+  "recorder": {
+    "title": "Recording and replay",
+    "installed": "Extension connected (v{{version}})",
+    "notInstalled": "BenchBit Recorder extension not detected. Install it (Administration) and reload this page.",
+    "install": "Install",
+    "help": "Record actions in the application (clicks, inputs, selections) with screenshots. Each action becomes an editable step and the script can be replayed with one click.",
+    "record": "Record",
+    "recording": "Recording… {{count}} actions",
+    "stopImport": "Stop and import",
+    "play": "Play",
+    "working": "Working…",
+    "unsaved": "There are unsaved changes; playback uses the version on screen.",
+    "needUrl": "Set the application URL on the test before recording.",
+    "before": "Before",
+    "after": "After",
+    "stoppedAt": "Playback stopped at step {{n}}.",
+    "kind": "Action",
+    "selector": "Element selector",
+    "value": "Value",
+    "secretPh": "Password (not recorded)",
+    "removeScript": "Remove script from this step",
+    "kinds": {
+      "goto": "Open URL",
+      "click": "Click",
+      "fill": "Fill",
+      "select": "Select",
+      "check": "Check",
+      "press": "Key",
+      "assertText": "Check text"
+    },
+    "viewRecording": "View recording",
+    "stepN": "Step {{n}} of {{total}}",
+    "noShot": "This step has no screenshot.",
+    "prev": "Previous",
+    "next": "Next",
+    "autoSaved": "Recording imported and saved."
+  },
+  "report": {
+    "runDocTitle": "Test execution evidence",
+    "scopeDocTitle": "Test report",
+    "footer": "Generated by BenchBit {{version}} on {{date}}",
+    "evidenceTitle": "Evidence by test",
+    "where": "Location",
+    "started": "Started",
+    "finished": "Finished",
+    "executedAt": "Executed at",
+    "attachments": "Attachments",
+    "evidence": "Evidence",
+    "company": "Company",
+    "result": "Result",
+    "generatedBy": "Generated by",
+    "generatedAt": "Generated at",
+    "steps": "Steps",
+    "passRate": "Pass rate",
+    "testsTable": "Tests",
+    "lastRun": "Last run",
+    "signOff": "Sign-off",
+    "signTester": "Tester",
+    "signManager": "Test manager",
+    "signBusiness": "Business owner",
+    "signQuality": "Quality assurance",
+    "loadingImages": "Loading evidence ({{n}}/{{total}})…",
+    "loadingTest": "Preparing {{name}}…",
+    "word": "Word",
+    "pdf": "PDF",
+    "docEvidence": "Evidence document",
+    "title": "Reports and evidence",
+    "intro": "Generate test documentation with your company logo, ready to present to the client.",
+    "scope": "Scope",
+    "includeEvidence": "Include the evidence (steps and screenshots) of each test",
+    "generate": "Generate",
+    "generating": "Generating…",
+    "done": "Document generated.",
+    "pickProject": "Choose a project.",
+    "noLogo": "No logo: upload it in Administration to show it on documents.",
+    "runsTitle": "Evidence by run",
+    "noRuns": "No runs in this scope yet."
+  },
+  "help": {
+    "title": "How to use BenchBit",
+    "version": "Version {{version}}",
+    "sections": [
+      {
+        "title": "1. Structure",
+        "text": "Create a Test project in the side menu and, optionally, Cycles (e.g. UAT, Regression) and Scenarios (e.g. Lead to Opportunity)."
+      },
+      {
+        "title": "2. Write or record tests",
+        "text": "In the Test library, create the test with the application URL. Write the steps (action and expected result) or click Record: run the process in the application and click Stop. Each action becomes an editable step, saved automatically, with its screenshot. Use View recording to review it and Play to repeat it."
+      },
+      {
+        "title": "3. Assign testers",
+        "text": "In the editor, choose the tester of each step (or keep the test tester). In the cycle or scenario, add tests from the library and assign each test tester."
+      },
+      {
+        "title": "4. Execute",
+        "text": "From My tests or the scenario, open Execute. Mark each step Passed, Failed or Blocked and paste screenshots (Ctrl+V). If the test has a recording, Replay automatically runs the steps and stores before and after screenshots. When it ends, the next tester is notified."
+      },
+      {
+        "title": "5. Log defects",
+        "text": "On a failed step, create the defect: it comes with the steps to reproduce. Track it in Defects and request a retest once fixed."
+      },
+      {
+        "title": "6. Monitor",
+        "text": "The Dashboard shows tests, steps and defects by status and each tester progress, per project and cycle."
+      },
+      {
+        "title": "7. Document",
+        "text": "In Reports, generate the Word or PDF report of the project, cycle or scenario (with the evidence of each test) or the evidence of a single run. Documents carry the company logo set in Administration."
+      }
+    ],
+    "flowTitle": "Workflow",
+    "flowIntro": "From project to evidence document: who does each step, and where, in BenchBit.",
+    "guideTitle": "Step by step",
+    "flow": {
+      "lanes": [
+        "Test manager",
+        "Tester",
+        "Manager and client"
+      ],
+      "steps": [
+        [
+          "1. Structure",
+          "Side menu"
+        ],
+        [
+          "2. Create or record",
+          "Test library"
+        ],
+        [
+          "3. Plan",
+          "Scenario › Add tests"
+        ],
+        [
+          "4. Execute",
+          "My tests"
+        ],
+        [
+          "5. Defects",
+          "Failed step"
+        ],
+        [
+          "6. Monitor",
+          "Dashboard"
+        ],
+        [
+          "7. Document",
+          "Reports › Word/PDF"
+        ]
+      ],
+      "notify": "tester notified",
+      "retest": "fixed: retest",
+      "results": "results"
+    }
+  }
+}

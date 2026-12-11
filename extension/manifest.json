@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "BenchBit Recorder",
+  "version": "1.0.0",
+  "description": "Grava e reexecuta testes de aplicações web para o BenchBit (cliques, preenchimentos e capturas de ecrã).",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsmHsNu7TRg1/TCqufXxjO/8Hz+uHfDI2ylSzohtsxwyaVooGm5Jo1+ojrC0+bMONPVY0u+2Gm9r6G8Bmva3jaMv+X2YU0JmnY65tG5VFLEW37Mr9T2qYsQ3g/fv6upBK4VOjhSzI33c1v8DbOxHE4XOiFMKVVfsbTWKBlBjYbo8WoUqCL3woY1e5gsWLuACUUmyEmbhQPX3woVsSnWv1t0qgaza3M4mUasWPyANKsfkbXmV2m8stMmBGs3jwojgb5NkYT0zsLXCfiGhta2PBhaMFmKbwjSXZzEM2Q149y+fFWE2tOpkO6RKYXTRsf+tI1L6noAVnGkJgU9X+8NDhlwIDAQAB",
+  "permissions": [
+    "tabs",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "externally_connectable": {
+    "matches": [
+      "https://benchbit.netlify.app/*",
+      "https://deploy-preview-2--benchbit.netlify.app/*",
+      "http://localhost/*",
+      "http://127.0.0.1/*"
+    ]
+  },
+  "action": {
+    "default_title": "BenchBit Recorder",
+    "default_popup": "popup.html"
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}
