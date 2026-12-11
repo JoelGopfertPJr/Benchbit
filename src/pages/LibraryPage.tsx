@@ -74,6 +74,7 @@ export function LibraryPage() {
       )}
       {creating && org && (
         <TestForm
+          defaultUrl={defaultTestUrl(projects.find((p) => p.id === projectId)?.app_url, tests)}
           onClose={() => setCreating(false)}
           onSubmit={async (v) => {
             const { data, error } = await supabase.from('tests').insert({ org_id: org.id, project_id: projectId, ...v }).select('id').single()
@@ -87,15 +88,24 @@ export function LibraryPage() {
   )
 }
 
+/** RF-BIB-05: URL por defeito de um teste novo = URL do projeto, senão o do teste mais recente com URL */
+export function defaultTestUrl(projectUrl: string | null | undefined, tests: Pick<Test, 'app_url' | 'updated_at'>[] | null) {
+  if (projectUrl) return projectUrl
+  const last = [...(tests ?? [])].filter((x) => x.app_url).sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0]
+  return last?.app_url ?? ''
+}
+
 export interface TestValues { name: string; description: string | null; app_type: AppType; app_url: string | null }
 
-export function TestForm({ initial, onSubmit, onClose }: {
+export function TestForm({ initial, defaultUrl, onSubmit, onClose }: {
   initial?: TestValues
+  /** URL do sistema em teste sugerido para um teste novo (do projeto ou do último teste) */
+  defaultUrl?: string | null
   onSubmit: (v: TestValues) => Promise<string | null>
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  const [v, setV] = useState<TestValues>(initial ?? { name: '', description: '', app_type: 'web', app_url: '' })
+  const [v, setV] = useState<TestValues>(initial ?? { name: '', description: '', app_type: 'web', app_url: defaultUrl ?? '' })
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent) => {

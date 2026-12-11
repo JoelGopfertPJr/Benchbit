@@ -60,7 +60,9 @@
     "admin": "Administration",
     "main": "Main menu",
     "reports": "Reports",
-    "help": "Help"
+    "help": "Help",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
   },
   "entity": {
     "project": "Test project",
@@ -74,7 +76,9 @@
     "noCycles": "This project has no cycles yet.",
     "noScenarios": "No scenarios yet.",
     "cycleOptional": "Cycle (optional)",
-    "noCycle": "No cycle"
+    "noCycle": "No cycle",
+    "appUrl": "System under test URL",
+    "appUrlHelp": "Pre-filled on every new test of this project."
   },
   "members": {
     "title": "Company members",
@@ -147,7 +151,8 @@
     "unassigned": "Unassigned",
     "status": "Status",
     "remove": "Remove",
-    "confirmRemove": "Remove this test from here? Its runs and history are removed too."
+    "confirmRemove": "Remove this test from here? Its runs and history are removed too.",
+    "newTestHint": "Create a test in the library and it comes already selected."
   },
   "run": {
     "execution": "Execution",
@@ -346,6 +351,49 @@
         "title": "7. Document",
         "text": "In Reports, generate the Word or PDF report of the project, cycle or scenario (with the evidence of each test) or the evidence of a single run. Documents carry the company logo set in Administration."
       }
-    ]
+    ],
+    "flowTitle": "Workflow",
+    "flowIntro": "From project to evidence document: who does each step, and where, in BenchBit.",
+    "guideTitle": "Step by step",
+    "flow": {
+      "lanes": [
+        "Test manager",
+        "Tester",
+        "Manager and client"
+      ],
+      "steps": [
+        [
+          "1. Structure",
+          "Side menu"
+        ],
+        [
+          "2. Create or record",
+          "Test library"
+        ],
+        [
+          "3. Plan",
+          "Scenario › Add tests"
+        ],
+        [
+          "4. Execute",
+          "My tests"
+        ],
+        [
+          "5. Defects",
+          "Failed step"
+        ],
+        [
+          "6. Monitor",
+          "Dashboard"
+        ],
+        [
+          "7. Document",
+          "Reports › Word/PDF"
+        ]
+      ],
+      "notify": "tester notified",
+      "retest": "fixed: retest",
+      "results": "results"
+    }
   }
 }

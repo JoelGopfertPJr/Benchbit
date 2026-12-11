@@ -17,6 +17,7 @@ export interface TestProject {
   org_id: string
   name: string
   description: string | null
+  app_url: string | null
   created_at: string
 }
 

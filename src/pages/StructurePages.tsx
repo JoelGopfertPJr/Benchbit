@@ -90,6 +90,8 @@ export function ProjectPage() {
         }}
       />
 
+      {project.app_url && <p className="small">{t('entity.appUrl')}: <a href={project.app_url} target="_blank" rel="noreferrer">{project.app_url}</a></p>}
+
       <section>
         <div className="section-head">
           <h2>{t('entity.cycles')}</h2>
@@ -120,7 +122,7 @@ export function ProjectPage() {
       </section>
 
       {dialog === 'edit' && (
-        <EntityForm title={t('entity.project')} initial={{ name: project.name, description: project.description ?? '' }} onClose={() => setDialog(null)}
+        <EntityForm title={t('entity.project')} withUrl initial={{ name: project.name, description: project.description ?? '', app_url: project.app_url }} onClose={() => setDialog(null)}
           onSubmit={async (v) => { const e = await updateProject(project.id, v); if (!e) await reload(); return e }} />
       )}
       {dialog === 'newCycle' && (

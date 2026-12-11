@@ -280,3 +280,27 @@ code.script { display: block; margin-top: 6px; font-size: 12px; color: var(--mut
 .topbar .org strong { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 1440px) { .topbar .user { display: none; } }
 @media (max-width: 1200px) { .topbar .badge { display: none; } .topnav a { padding: 0 7px; font-size: 13px; } }
+
+/* 1.1: árvore lateral com testes e ícones (RF-EST-05/06) */
+.sidebar .tree { font-size: 12.5px; }
+.tree-link { gap: 6px; padding: 4px 6px; font-weight: 500; }
+.tree-link.level-1 { font-weight: 600; }
+.tree-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.ti { flex-shrink: 0; }
+.ti-project { color: #8fb6ec; }
+.ti-cycle { color: #5ee0b0; }
+.ti-scenario { color: #f2c46d; }
+.ti-test { color: #b9c6d8; }
+.tree-link.test { font-size: 12px; color: #c4d1e3; }
+.tree-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.tree-dot.s-not_run { background: #6f819a; }
+.tree-dot.s-in_progress { background: #6f9be0; }
+.tree-dot.s-passed { background: #3ccf98; }
+.tree-dot.s-failed { background: #ef6b66; }
+.tree-dot.s-blocked { background: #f0b24a; }
+.tree-count { font-size: 10.5px; color: #9fb2cb; background: rgba(255,255,255,.08); border-radius: 999px; padding: 0 6px; }
+.tree-tools { margin-left: auto; display: inline-flex; gap: 2px; }
+.nav-section .tree-tools + .icon-btn { margin-left: 2px; }
+.modal-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.help-flow { margin: 12px 0 24px; overflow-x: auto; }
+.help-flow svg { width: 100%; height: auto; min-width: 720px; display: block; }

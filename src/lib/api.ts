@@ -7,12 +7,12 @@ const clean = (v: EntityValues) => ({
 })
 
 export async function createProject(orgId: string, v: EntityValues) {
-  const { data, error } = await supabase.from('test_projects').insert({ org_id: orgId, ...clean(v) }).select('id').single()
+  const { data, error } = await supabase.from('test_projects').insert({ org_id: orgId, ...clean(v), app_url: v.app_url?.trim() || null }).select('id').single()
   return { id: data?.id as string | undefined, error: error?.message ?? null }
 }
 
 export async function updateProject(id: string, v: EntityValues) {
-  const { error } = await supabase.from('test_projects').update(clean(v)).eq('id', id)
+  const { error } = await supabase.from('test_projects').update({ ...clean(v), app_url: v.app_url?.trim() || null }).eq('id', id)
   return error?.message ?? null
 }
 

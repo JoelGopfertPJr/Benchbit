@@ -60,7 +60,9 @@
     "admin": "Administração",
     "main": "Menu principal",
     "reports": "Relatórios",
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "expandAll": "Expandir tudo",
+    "collapseAll": "Encolher tudo"
   },
   "entity": {
     "project": "Projeto de testes",
@@ -74,7 +76,9 @@
     "noCycles": "Este projeto ainda não tem ciclos.",
     "noScenarios": "Ainda não há cenários.",
     "cycleOptional": "Ciclo (opcional)",
-    "noCycle": "Sem ciclo"
+    "noCycle": "Sem ciclo",
+    "appUrl": "URL do sistema em teste",
+    "appUrlHelp": "Fica preenchido por defeito em cada teste novo deste projeto."
   },
   "members": {
     "title": "Membros da empresa",
@@ -147,7 +151,8 @@
     "unassigned": "Sem testador",
     "status": "Estado",
     "remove": "Remover",
-    "confirmRemove": "Remover este teste daqui? A execução e o histórico também são removidos."
+    "confirmRemove": "Remover este teste daqui? A execução e o histórico também são removidos.",
+    "newTestHint": "Crie um teste na biblioteca e ele fica já selecionado."
   },
   "run": {
     "execution": "Execução",
@@ -346,6 +351,49 @@
         "title": "7. Documentar",
         "text": "Em Relatórios, gere em Word ou PDF o relatório do projeto, ciclo ou cenário (com as evidências de cada teste) ou a evidência de uma execução. Os documentos levam o logótipo da empresa definido em Administração."
       }
-    ]
+    ],
+    "flowTitle": "Fluxo de trabalho",
+    "flowIntro": "Do projeto ao documento de evidências: quem faz cada passo e onde, no BenchBit.",
+    "guideTitle": "Passo a passo",
+    "flow": {
+      "lanes": [
+        "Gestor de testes",
+        "Testador",
+        "Gestor e cliente"
+      ],
+      "steps": [
+        [
+          "1. Estruturar",
+          "Menu lateral"
+        ],
+        [
+          "2. Criar ou gravar",
+          "Biblioteca de testes"
+        ],
+        [
+          "3. Planear",
+          "Cenário › Adicionar"
+        ],
+        [
+          "4. Executar",
+          "Os meus testes"
+        ],
+        [
+          "5. Defeitos",
+          "Step falhado"
+        ],
+        [
+          "6. Acompanhar",
+          "Dashboard"
+        ],
+        [
+          "7. Documentar",
+          "Relatórios › Word/PDF"
+        ]
+      ],
+      "notify": "aviso ao testador",
+      "retest": "corrigido: re-teste",
+      "results": "resultados"
+    }
   }
 }

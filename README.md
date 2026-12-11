@@ -42,6 +42,13 @@ Passo 4 e versão 1.0:
 - Relatórios (menu superior): relatório do projeto, ciclo ou cenário (indicadores, testes, por testador, defeitos e, opcionalmente, as evidências de cada teste) e evidência de cada execução, em Word e PDF, com o logótipo da empresa e área de aprovação. Também disponível na página da execução.
 - Página de Ajuda com o fluxo de trabalho e versão 1.0 no topo.
 
+Versão 1.1 (pedidos da especificação funcional v1.1):
+
+- Árvore lateral com os testes de cada cenário (e de ciclos sem cenário), estado por cor, expandir/encolher cada nível e tudo de uma vez; ícones novos e letra mais pequena (RF-EST-05, RF-EST-06).
+- URL do sistema em teste no projeto, preenchido por defeito em cada teste novo (RF-BIB-05).
+- "Novo teste" dentro de "Adicionar testes" no cenário; o teste criado fica selecionado (RF-BIB-06).
+- Fluxograma do fluxo de trabalho na Ajuda, por perfil (RF-NAV-02).
+
 ## Desenvolvimento local
 
 ```bash

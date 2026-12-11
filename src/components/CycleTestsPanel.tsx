@@ -6,6 +6,8 @@ import { useMembers } from '../context/MembersContext'
 import { useOrg } from '../context/OrgContext'
 import { supabase } from '../lib/supabase'
 import { canEditStructure, memberLabel, type CycleTest, type Test } from '../lib/types'
+import { defaultTestUrl, TestForm } from '../pages/LibraryPage'
+import { useTree } from '../context/TreeContext'
 import { Modal } from './Modal'
 import { StatusBadge } from './StatusBadge'
 
@@ -18,6 +20,7 @@ export function CycleTestsPanel({ projectId, cycleId, scenarioId }: { projectId:
   const editable = canEditStructure(role)
   const [rows, setRows] = useState<CycleTest[] | null>(null)
   const [adding, setAdding] = useState(false)
+  const { reload: reloadTree } = useTree()
 
   const load = useCallback(async () => {
     let q = supabase.from('cycle_tests').select('*, tests(name, app_type, app_url)').order('position').order('created_at')
@@ -25,7 +28,8 @@ export function CycleTestsPanel({ projectId, cycleId, scenarioId }: { projectId:
     const { data, error } = await q
     if (error) console.error(error)
     setRows((data ?? []) as CycleTest[])
-  }, [cycleId, scenarioId])
+    void reloadTree()
+  }, [cycleId, scenarioId, reloadTree])
 
   useEffect(() => {
     void load()
@@ -132,18 +136,43 @@ export function CycleTestsPanel({ projectId, cycleId, scenarioId }: { projectId:
 
 function AddTestsModal({ projectId, onAdd, onClose }: { projectId: string; onAdd: (ids: string[]) => Promise<string | null>; onClose: () => void }) {
   const { t } = useTranslation()
+  const { org } = useOrg()
+  const { projects } = useTree()
   const [tests, setTests] = useState<Test[] | null>(null)
   const [picked, setPicked] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-    void supabase.from('tests').select('*').eq('project_id', projectId).order('name').then(({ data }) => setTests((data ?? []) as Test[]))
+  const [creating, setCreating] = useState(false)
+  const load = useCallback(async () => {
+    const { data } = await supabase.from('tests').select('*').eq('project_id', projectId).order('name')
+    setTests((data ?? []) as Test[])
   }, [projectId])
+  useEffect(() => { void load() }, [load])
+  if (creating && org) {
+    // RF-BIB-06: cria o teste na biblioteca e deixa-o já selecionado
+    return (
+      <TestForm
+        defaultUrl={defaultTestUrl(projects.find((p) => p.id === projectId)?.app_url, tests)}
+        onClose={() => setCreating(false)}
+        onSubmit={async (v) => {
+          const { data, error } = await supabase.from('tests').insert({ org_id: org.id, project_id: projectId, ...v }).select('id').single()
+          if (error) return error.message
+          await load()
+          setPicked((p) => [...p, data.id as string])
+          return null
+        }}
+      />
+    )
+  }
   return (
     <Modal title={t('plan.addTests')} onClose={onClose}>
+      <div className="modal-tools">
+        <button type="button" className="btn ghost small" onClick={() => setCreating(true)}>＋ {t('library.newTest')}</button>
+        <span className="muted small">{t('plan.newTestHint')}</span>
+      </div>
       {!tests ? (
         <p className="muted">{t('common.loading')}</p>
       ) : tests.length === 0 ? (
-        <p className="muted">{t('plan.libraryEmpty')} <Link to={`/library?project=${projectId}`}>{t('nav.library')}</Link></p>
+        <p className="muted">{t('plan.libraryEmpty')}</p>
       ) : (
         <div className="pick-list">
           {tests.map((x) => (

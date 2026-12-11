@@ -26,7 +26,7 @@ export function RunPage() {
   const { session } = useAuth()
   const { org, role } = useOrg()
   const { byId } = useMembers()
-  const { projects, cycles, scenarios } = useTree()
+  const { projects, cycles, scenarios, reload: reloadTree } = useTree()
   const [ct, setCt] = useState<CycleTest | null>(null)
   const [runs, setRuns] = useState<TestRun[]>([])
   const [runId, setRunId] = useState<string | null>(null)
@@ -50,10 +50,11 @@ export function RunPage() {
       supabase.from('defects').select('*').eq('cycle_test_id', cycleTestId).order('number'),
     ])
     setCt(c as CycleTest)
+    void reloadTree()
     setRuns((r ?? []) as TestRun[])
     setDefects((d ?? []) as Defect[])
     setRunId((cur) => cur ?? (r?.[0]?.id ?? null))
-  }, [cycleTestId])
+  }, [cycleTestId, reloadTree])
 
   const loadRun = useCallback(async () => {
     if (!runId) return setSteps([])

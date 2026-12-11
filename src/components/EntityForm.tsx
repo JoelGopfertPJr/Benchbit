@@ -9,6 +9,7 @@ export interface EntityValues {
   cycle_id?: string | null
   start_date?: string | null
   end_date?: string | null
+  app_url?: string | null
 }
 
 interface Props {
@@ -18,11 +19,13 @@ interface Props {
   cycles?: TestCycle[]
   /** Mostra datas de início e fim (para ciclos). */
   withDates?: boolean
+  /** Mostra o URL do sistema em teste (para projetos). */
+  withUrl?: boolean
   onSubmit: (values: EntityValues) => Promise<string | null>
   onClose: () => void
 }
 
-export function EntityForm({ title, initial, cycles, withDates, onSubmit, onClose }: Props) {
+export function EntityForm({ title, initial, cycles, withDates, withUrl, onSubmit, onClose }: Props) {
   const { t } = useTranslation()
   const [values, setValues] = useState<EntityValues>({
     name: initial?.name ?? '',
@@ -30,6 +33,7 @@ export function EntityForm({ title, initial, cycles, withDates, onSubmit, onClos
     cycle_id: initial?.cycle_id ?? null,
     start_date: initial?.start_date ?? null,
     end_date: initial?.end_date ?? null,
+    app_url: initial?.app_url ?? '',
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -64,6 +68,13 @@ export function EntityForm({ title, initial, cycles, withDates, onSubmit, onClos
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
+          </label>
+        )}
+        {withUrl && (
+          <label>
+            {t('entity.appUrl')} <span className="muted">({t('common.optional')})</span>
+            <input type="url" placeholder="https://" value={values.app_url ?? ''} onChange={(e) => setValues({ ...values, app_url: e.target.value })} />
+            <span className="muted small">{t('entity.appUrlHelp')}</span>
           </label>
         )}
         {withDates && (
