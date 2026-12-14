@@ -166,7 +166,7 @@
     "openApp": "Abrir a aplicação",
     "notStarted": "Este teste ainda não foi executado. Clique em \"Iniciar execução\".",
     "notStartedOther": "Este teste ainda não foi executado.",
-    "noSteps": "Este teste não tem steps. Acrescente-os na biblioteca e inicie uma nova execução.",
+    "noSteps": "Este teste ainda não tem steps. Acrescente-os na biblioteca (ou grave-os com a extensão): aparecem aqui automaticamente.",
     "progress": "{{done}} de {{total}} steps executados",
     "actualPh": "Resultado obtido (opcional)",
     "actual": "Resultado obtido",
@@ -179,7 +179,11 @@
     "autoHint": "{{n}} steps têm script gravado: podem ser executados pela extensão, com capturas antes e depois.",
     "autoOk": "Executado automaticamente sem erros.",
     "autoFail": "Falhou na reexecução automática.",
-    "scripted": "Step automatizado"
+    "scripted": "Step automatizado",
+    "testStatus": "Estado do teste",
+    "testStatusHint": "Mude o estado do teste à mão. Com uma execução ativa, um estado final (Passou, Falhou, Bloqueado) termina a execução.",
+    "reopen": "Reabrir execução",
+    "recording": "Captura da gravação"
   },
   "defects": {
     "new": "Novo defeito",

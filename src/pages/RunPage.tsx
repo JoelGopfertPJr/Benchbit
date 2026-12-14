@@ -14,14 +14,20 @@ import { useReport } from '../lib/report/useReport'
 import { DocButtons } from './ReportsPage'
 import { supabase } from '../lib/supabase'
 import {
-  canEditStructure, memberLabel, type CycleTest, type Defect, type Evidence, type RunStep, type StepStatus, type TestRun,
+  canEditStructure, memberLabel, type CycleTest, type Defect, type Evidence, type RunStatus, type RunStep, type StepStatus, type TestRun,
 } from '../lib/types'
 
 const STEP_BUTTONS: StepStatus[] = ['passed', 'failed', 'blocked']
+const TEST_STATUSES: RunStatus[] = ['not_run', 'in_progress', 'passed', 'failed', 'blocked']
 
+/** Remonta a página ao mudar de teste (ex.: pela árvore lateral) para não reaproveitar a execução do teste anterior */
 export function RunPage() {
-  const { t } = useTranslation()
   const { cycleTestId } = useParams()
+  return <RunView key={cycleTestId} cycleTestId={cycleTestId!} />
+}
+
+function RunView({ cycleTestId }: { cycleTestId: string }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { session } = useAuth()
   const { org, role } = useOrg()
@@ -58,6 +64,9 @@ export function RunPage() {
 
   const loadRun = useCallback(async () => {
     if (!runId) return setSteps([])
+    // Execução ativa: acrescenta os steps gravados/criados depois de a execução começar
+    const { data: r } = await supabase.from('test_runs').select('finished_at').eq('id', runId).single()
+    if (r && !r.finished_at) await supabase.rpc('sync_run_steps', { p_run: runId })
     const { data: s } = await supabase.from('run_steps').select('*').eq('run_id', runId).order('position')
     const stepIds = (s ?? []).map((x) => x.id)
     const { data: e } = stepIds.length ? await supabase.from('evidence').select('*').in('run_step_id', stepIds).order('created_at') : { data: [] }
@@ -84,6 +93,8 @@ export function RunPage() {
   const canWriteStep = (s: RunStep) => runOwner || (!!active && s.assigned_to === me)
   const canWrite = runOwner || steps.some(canWriteStep)
   const canStart = canEditStructure(role) || (role === 'tester' && (ct.assigned_to === me || ownsSteps))
+  const canSetStatus = canEditStructure(role) || (role === 'tester' && (ct.assigned_to === me || run?.executed_by === me))
+  const canReopen = !!run && !!run.finished_at && run.id === runs[0]?.id && (canEditStructure(role) || run.executed_by === me)
   const scripted = steps.filter((s) => s.automation && canWriteStep(s))
   const project = projects.find((p) => p.id === ct.project_id)
   const cycle = cycles.find((c) => c.id === ct.cycle_id)
@@ -153,6 +164,27 @@ export function RunPage() {
     }
   }
 
+  const changeStatus = async (status: RunStatus) => {
+    setBusy(true)
+    setError(null)
+    const { error } = await supabase.rpc('set_test_status', { p_cycle_test: ct.id, p_status: status })
+    setBusy(false)
+    if (error) return setError(error.message)
+    await loadHeader()
+    await loadRun()
+  }
+
+  const reopen = async () => {
+    if (!run) return
+    setBusy(true)
+    setError(null)
+    const { error } = await supabase.rpc('reopen_run', { p_run: run.id })
+    setBusy(false)
+    if (error) return setError(error.message)
+    await loadHeader()
+    await loadRun()
+  }
+
   const finish = async () => {
     setBusy(true)
     setError(null)
@@ -177,7 +209,12 @@ export function RunPage() {
         </div>
         <div className="title-row">
           <h1>{ct.tests?.name}</h1>
-          <StatusBadge status={ct.status} />
+          {canSetStatus ? (
+            <select className="status-select" value={ct.status} disabled={busy} aria-label={t('run.testStatus')} title={t('run.testStatusHint')}
+              onChange={(e) => changeStatus(e.target.value as RunStatus)}>
+              {TEST_STATUSES.map((st) => <option key={st} value={st}>{t(`status.${st}`)}</option>)}
+            </select>
+          ) : <StatusBadge status={ct.status} />}
           <div className="title-actions">
             {runs.length > 0 && (
               <select value={runId ?? ''} onChange={(e) => setRunId(e.target.value)} aria-label={t('run.history')}>
@@ -192,6 +229,9 @@ export function RunPage() {
               <DocButtons busy={!!report.progress}
                 onWord={() => report.run((c) => buildRunEvidence(c, ct, run), 'docx')}
                 onPdf={() => report.run((c) => buildRunEvidence(c, ct, run), 'pdf')} />
+            )}
+            {canReopen && (
+              <button type="button" className="btn small" disabled={busy} onClick={reopen}>{t('run.reopen')}</button>
             )}
             {canStart && !runs.some((r) => !r.finished_at) && (
               <button type="button" className="btn primary small" disabled={busy} onClick={start}>

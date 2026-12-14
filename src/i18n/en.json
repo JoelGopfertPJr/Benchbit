@@ -166,7 +166,7 @@
     "openApp": "Open the application",
     "notStarted": "This test has not been run yet. Click \"Start run\".",
     "notStartedOther": "This test has not been run yet.",
-    "noSteps": "This test has no steps. Add them in the library and start a new run.",
+    "noSteps": "This test has no steps yet. Add them in the library (or record them with the extension): they appear here automatically.",
     "progress": "{{done}} of {{total}} steps done",
     "actualPh": "Actual result (optional)",
     "actual": "Actual result",
@@ -179,7 +179,11 @@
     "autoHint": "{{n}} steps have a recorded script: the extension can run them, with before and after screenshots.",
     "autoOk": "Run automatically with no errors.",
     "autoFail": "Failed during automatic replay.",
-    "scripted": "Automated step"
+    "scripted": "Automated step",
+    "testStatus": "Test status",
+    "testStatusHint": "Change the test status by hand. With an active run, a final status (Passed, Failed, Blocked) finishes the run.",
+    "reopen": "Reopen run",
+    "recording": "Recording capture"
   },
   "defects": {
     "new": "New defect",

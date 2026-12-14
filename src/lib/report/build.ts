@@ -6,7 +6,7 @@ import {
 } from '../types'
 import { loadImg, slug, type Cell, type Img, type ReportDoc, type TestSection, type Tone } from './model'
 
-export const APP_VERSION = '1.1.0'
+export const APP_VERSION = '1.1.1'
 
 export interface ReportCtx {
   t: TFunction
@@ -59,17 +59,30 @@ async function runSection(ctx: ReportCtx, ct: CycleTest, run: TestRun): Promise<
   const ids = steps.map((x) => x.id)
   const { data: e } = ids.length ? await supabase.from('evidence').select('*').in('run_step_id', ids).order('created_at') : { data: [] }
   const ev = (e ?? []) as Evidence[]
-  const pics = ev.filter((x) => x.kind === 'screenshot')
+  // Steps sem capturas próprias usam a captura da gravação (documentação do teste)
+  const noPic = steps.filter((st) => st.step_id && !ev.some((x) => x.run_step_id === st.id && x.kind === 'screenshot'))
+  const { data: rec } = noPic.length
+    ? await supabase.from('test_steps').select('id, screenshot_path').in('id', noPic.map((x) => x.step_id!)).not('screenshot_path', 'is', null)
+    : { data: [] }
+  const recPath: Record<string, string> = {}
+  for (const st of noPic) {
+    const p = (rec ?? []).find((x) => x.id === st.step_id)?.screenshot_path
+    if (p) recPath[st.id] = p
+  }
+  const pics = [
+    ...ev.filter((x) => x.kind === 'screenshot').map((x) => ({ key: x.id, path: x.storage_path })),
+    ...Object.entries(recPath).map(([id, path]) => ({ key: `rec:${id}`, path })),
+  ]
   const urls: Record<string, string> = {}
   if (pics.length) {
-    const { data: signed } = await supabase.storage.from('evidence').createSignedUrls(pics.map((x) => x.storage_path), 600)
-    signed?.forEach((x, i) => { if (x.signedUrl) urls[pics[i].id] = x.signedUrl })
+    const { data: signed } = await supabase.storage.from('evidence').createSignedUrls(pics.map((x) => x.path), 600)
+    signed?.forEach((x, i) => { if (x.signedUrl) urls[pics[i].key] = x.signedUrl })
   }
   const imgs: Record<string, Img | null> = {}
   let n = 0
   for (const p of pics) {
     ctx.onProgress?.(t('report.loadingImages', { n: ++n, total: pics.length }))
-    imgs[p.id] = urls[p.id] ? await loadImg(urls[p.id]) : null
+    imgs[p.key] = urls[p.key] ? await loadImg(urls[p.key]) : null
   }
   const section: TestSection = {
     title: ct.tests?.name ?? '',
@@ -99,7 +112,9 @@ async function runSection(ctx: ReportCtx, ct: CycleTest, run: TestRun): Promise<
           files.length ? `${t('report.attachments')}: ${files.join(', ')}` : '',
           df.length ? `${t('nav.defects')}: ${df.join('; ')}` : '',
         ].filter(Boolean).join('  ·  '),
-        images: mine.filter((x) => imgs[x.id]).map((x) => ({ caption: x.file_name ?? '', img: imgs[x.id]! })),
+        images: imgs[`rec:${st.id}`]
+          ? [{ caption: t('run.recording'), img: imgs[`rec:${st.id}`]! }]
+          : mine.filter((x) => imgs[x.id]).map((x) => ({ caption: x.file_name ?? '', img: imgs[x.id]! })),
       }
     }),
   }
