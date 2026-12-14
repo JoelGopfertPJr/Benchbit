@@ -102,6 +102,7 @@ export interface TestRun {
 export interface RunStep {
   id: string
   run_id: string
+  step_id: string | null
   position: number
   action: string
   expected_result: string | null
