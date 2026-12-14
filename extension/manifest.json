@@ -19,6 +19,8 @@
     "matches": [
       "https://benchbit.netlify.app/*",
       "https://deploy-preview-2--benchbit.netlify.app/*",
+      "https://benchbit.pages.dev/*",
+      "https://*.benchbit.pages.dev/*",
       "http://localhost/*",
       "http://127.0.0.1/*"
     ]
