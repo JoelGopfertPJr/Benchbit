@@ -212,7 +212,9 @@
     "handoff": "Your turn to test: {{name}}",
     "step_handoff": "Your turn on a step: {{name}}",
     "aaas_questions": "{{name}}",
-    "aaas_proposals": "{{name}}"
+    "aaas_proposals": "{{name}}",
+    "aaas_review": "{{name}}",
+    "aaas_report": "{{name}}"
   },
   "dashboard": {
     "title": "Test dashboard",
@@ -414,7 +416,9 @@
       "knowledge": "Knowledge",
       "knowledgeText": "Answers and attachments feed the project's knowledge base, which grows with every round.",
       "proposals": "Proposals",
-      "proposalsText": "The Designer proposes test cases and the Data agent proposes test data. The manager approves and the tests go into the library."
+      "proposalsText": "The Designer proposes test cases and the Data agent proposes test data. The manager approves and the tests go into the library.",
+      "execution": "Execution and report",
+      "executionText": "The Executor runs the recorded tests with the extension; the Documenter brings results and evidence together in a Word/PDF report."
     },
     "newRequest": "New request",
     "empty": "No requests yet. Create the first one with \"New request\".",
@@ -458,18 +462,25 @@
     "agent": {
       "analyst": "Analyst",
       "designer": "Designer",
-      "data": "Data"
+      "data": "Data",
+      "executor": "Executor",
+      "documenter": "Documenter"
     },
     "agentRole": {
       "analyst": "Asks the tester questions and consolidates the knowledge base.",
       "designer": "Proposes test cases with steps, based on the knowledge.",
-      "data": "Proposes synthetic test data for the tests."
+      "data": "Proposes synthetic test data for the tests.",
+      "executor": "Prepares the cycle and runs the recorded tests with the extension, keeping the evidence.",
+      "documenter": "Writes the test report with a recommendation, from the results."
     },
     "action": {
       "questions": "Ask questions",
       "consolidate": "Consolidate knowledge",
       "design_tests": "Propose tests",
-      "test_data": "Propose test data"
+      "test_data": "Propose test data",
+      "execute": "Run tests",
+      "document": "Write report",
+      "openExecution": "Open execution"
     },
     "working": "{{agent}} working: {{action}}. This can take one to three minutes.",
     "agentFailed": "The agent could not finish",
@@ -480,7 +491,9 @@
       "knowledge": "Knowledge base",
       "tests": "Proposed tests",
       "data": "Test data",
-      "activity": "Agent activity"
+      "activity": "Agent activity",
+      "execution": "Execution",
+      "report": "Report"
     },
     "waitingQuestions": "The Analyst is preparing the questions…",
     "noQuestions": "No questions yet. Use \"Ask questions\" in the agents panel.",
@@ -586,6 +599,79 @@
       "in_progress": "Testing",
       "done": "Done",
       "cancelled": "Cancelled"
+    },
+    "client": "Client",
+    "clientHint": "Knowledge marked as shared carries over to the other requests of the same client.",
+    "responders": "Also answering",
+    "respondersHint": "Team members and/or client users with access to the platform (even with the Viewer role). They get the questions by email when the manager publishes them.",
+    "editRequest": "Edit request",
+    "review": {
+      "title_one": "{{count}} Analyst question to review",
+      "title_other": "{{count}} Analyst questions to review",
+      "hint": "Only managers see these questions. Edit, delete or add, then publish: the responders ({{who}}) are notified in the app and by email.",
+      "nobody": "nobody chosen yet; use Edit",
+      "add": "Add question",
+      "newQuestion": "New question",
+      "publish_one": "Publish {{count}} question and notify",
+      "publish_other": "Publish {{count}} questions and notify",
+      "published_one": "{{count}} question published. Notified: {{who}}.",
+      "published_other": "{{count}} questions published. Notified: {{who}}.",
+      "waiting": "The Analyst drafted questions that the manager is reviewing. They appear here once published.",
+      "badge": "Draft questions to review"
+    },
+    "share": "Share with client",
+    "unshare": "Stop sharing",
+    "sharedBadge": "shared",
+    "sharedHint": "Visible to and used by the agents in the other {{client}} requests",
+    "shareWith": "Share with the other {{client}} requests",
+    "sharedTitle": "Shared {{client}} knowledge",
+    "sharedIntro": "Items shared in other {{client}} requests. The agents also use them here (checking that they apply).",
+    "sharedNone": "No knowledge shared by other requests of this client yet.",
+    "fromRequest": "from request {{name}}",
+    "exec": {
+      "hint": "The Executor prepares a cycle with the project tests and runs the recorded steps in the extension, with before/after screenshots as evidence. Manual steps stay with the testers, on each test execution page.",
+      "preparing": "Preparing the cycle…",
+      "cycleDescription": "Cycle prepared by the AaaS Executor agent.",
+      "noCycle_one": "The project has {{count}} test. Prepare the execution cycle to run it.",
+      "noCycle_other": "The project has {{count}} tests. Prepare the execution cycle to run them.",
+      "noTests": "The project has no tests yet. Approve proposed tests or create them in the library.",
+      "prepare": "Prepare execution cycle",
+      "openCycle": "Open the cycle",
+      "counts": "{{total}} test(s) in the cycle, {{auto}} recorded",
+      "addMissing_one": "Add {{count}} new test",
+      "addMissing_other": "Add {{count}} new tests",
+      "run_one": "Run {{count}} recorded test",
+      "run_other": "Run {{count}} recorded tests",
+      "running": "Executor running {{n}}/{{total}}: {{name}}. Keep this window open.",
+      "notReached": "Not run: an earlier step failed.",
+      "summary": "{{total}} test(s) run: {{passed}} passed, {{failed}} with failures; {{pending}} with manual steps pending.",
+      "empty": "The cycle has no tests.",
+      "type": "Type",
+      "automated": "recorded",
+      "mixed": "{{auto}} recorded + {{manual}} manual",
+      "manual": "manual",
+      "noScripts": "No test has recorded steps. Record them with the extension on the test page; until then, testers run them manually."
+    },
+    "report": {
+      "hint": "The Documenter reads the scope, the knowledge base, the execution results and the defects, and writes the report with a recommendation. The Word/PDF adds that text to the results tables and, optionally, the evidence.",
+      "write": "Write report",
+      "rewrite": "Write a new version",
+      "writing": "The Documenter is writing the report…",
+      "none": "No report yet. Use \"Write report\" after running the tests.",
+      "docTitle": "Test report (AaaS)",
+      "executiveSummary": "Executive summary",
+      "recommendation": "Recommendation",
+      "risks": "Residual risks",
+      "nextSteps": "Next steps",
+      "withEvidence": "Include test evidence (screenshots)",
+      "version": "Version",
+      "versionN": "Version {{n}}",
+      "rec": {
+        "go": "Go",
+        "go_with_risks": "Go with risks",
+        "no_go": "No go",
+        "not_enough_data": "Not enough data"
+      }
     }
   }
 }

@@ -1,7 +1,8 @@
-// Agentes do AaaS (Analista, Desenhador, Dados) com a API Claude.
-// POST { request_id, action: 'questions' | 'consolidate' | 'design_tests' | 'test_data', instructions?, lang? }
+// Agentes do AaaS (Analista, Desenhador, Dados, Documentador) com a API Claude. O Executor corre no browser.
+// POST { request_id, action: 'questions' | 'consolidate' | 'design_tests' | 'test_data' | 'document', instructions?, lang? }
 // Responde logo com { run_id }; o trabalho corre em segundo plano e fica registado em aaas_agent_runs,
-// com os resultados em aaas_questions, aaas_knowledge ou aaas_proposals.
+// com os resultados em aaas_questions (rascunhos que o gestor publica), aaas_knowledge, aaas_proposals ou aaas_reports.
+// As notificações criadas seguem também por email através da função "notify".
 // Precisa do segredo ANTHROPIC_API_KEY (opcional: AAAS_MODEL, por defeito claude-opus-5-5).
 import Anthropic from 'npm:@anthropic-ai/sdk'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
@@ -16,9 +17,9 @@ const corsHeaders = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
 
-type Action = 'questions' | 'consolidate' | 'design_tests' | 'test_data'
-const AGENT: Record<Action, 'analyst' | 'designer' | 'data'> = {
-  questions: 'analyst', consolidate: 'analyst', design_tests: 'designer', test_data: 'data',
+type Action = 'questions' | 'consolidate' | 'design_tests' | 'test_data' | 'document'
+const AGENT: Record<Action, 'analyst' | 'designer' | 'data' | 'documenter'> = {
+  questions: 'analyst', consolidate: 'analyst', design_tests: 'designer', test_data: 'data', document: 'documenter',
 }
 
 const TOPICS = ['scope', 'objective', 'system', 'data', 'environment', 'risk', 'other']
@@ -47,8 +48,9 @@ const SCHEMAS: Record<Action, Record<string, unknown>> = {
       knowledge: {
         type: 'array',
         items: {
-          type: 'object', additionalProperties: false, required: ['kind', 'title', 'content'],
-          properties: { kind: { type: 'string', enum: KINDS }, title: str, content: str },
+          type: 'object', additionalProperties: false,
+          properties: { kind: { type: 'string', enum: KINDS }, title: str, content: str, shared: { type: 'boolean' } },
+          required: ['kind', 'title', 'content', 'shared'],
         },
       },
     },
@@ -95,6 +97,21 @@ const SCHEMAS: Record<Action, Record<string, unknown>> = {
       },
     },
   },
+  document: {
+    type: 'object', additionalProperties: false,
+    required: ['executive_summary', 'sections', 'risks', 'recommendation', 'recommendation_text', 'next_steps'],
+    properties: {
+      executive_summary: str,
+      sections: {
+        type: 'array',
+        items: { type: 'object', additionalProperties: false, required: ['title', 'body'], properties: { title: str, body: str } },
+      },
+      risks: { type: 'array', items: str },
+      recommendation: { type: 'string', enum: ['go', 'go_with_risks', 'no_go', 'not_enough_data'] },
+      recommendation_text: str,
+      next_steps: { type: 'array', items: str },
+    },
+  },
 }
 
 const PRINCIPLES = `És um agente da plataforma BenchBit, usada pela Influential Panorama para prestar serviços de testes de software
@@ -124,7 +141,9 @@ escreveste): itens curtos, factuais e reutilizáveis, um assunto por item, agrup
 process, data, rule, environment, risk, glossary, other). Indica a origem no texto quando útil (ex.: "segundo a resposta
 sobre perfis" ou "do anexo X"). Marca claramente os pressupostos e as dúvidas em aberto (tipo risk).
 Em scope_summary escreve a síntese do âmbito dos testes em 5 a 10 frases: objetivo, o que entra, o que fica de fora,
-sistemas e perfis, dados e riscos principais.`,
+sistemas e perfis, dados e riscos principais.
+Em cada item, shared = true quando o conhecimento vale para outros projetos do mesmo cliente (sistema, processos, regras,
+glossário, ambientes, dados de referência) e false quando é específico deste pedido (âmbito, objetivo, prazos).`,
   design_tests: `És o agente Desenhador de testes. Propõe casos de teste para o âmbito descrito, priorizados por risco, cobrindo
 os caminhos principais, as variantes e os casos de erro relevantes. Cada teste: nome no formato
 "Processo – variante – resultado esperado", descrição, prioridade, técnica de desenho usada, pré-condições, dados de teste
@@ -137,9 +156,16 @@ Respeita formatos portugueses quando aplicável (NIF com 9 dígitos válidos pel
 datas AAAA-MM-DD, moeda EUR com ponto decimal), mas segue os formatos do sistema se a base de conhecimento os indicar.
 Em linked_tests indica os nomes dos testes que cada conjunto serve. Máximo de 40 linhas por conjunto. Em purpose explica
 para que serve o conjunto e que casos cobre. Em summary resume em 2 a 3 frases.`,
+  document: `És o agente Documentador. Escreve o relatório de testes deste pedido para o gestor e para o cliente, com base
+no âmbito, na base de conhecimento e nos resultados reais da execução (testes, steps falhados, defeitos). Não inventes
+resultados: se faltar execução, diz o que falta e usa recommendation = not_enough_data.
+- executive_summary: 4 a 8 frases para um decisor (o que se testou, resultado global, defeitos críticos, recomendação).
+- sections: 3 a 6 secções (ex.: Âmbito e abordagem, Resultados por processo, Defeitos e impacto, Cobertura e limitações,
+  Dados e ambiente), cada uma com texto corrido e listas simples iniciadas por "- " quando ajudar.
+- risks: riscos residuais concretos. recommendation: go, go_with_risks, no_go ou not_enough_data, com a justificação em
+  recommendation_text. next_steps: ações seguintes, curtas e atribuíveis.`,
 }
 
-const TEXT_TYPES = /^(text\/|application\/(json|xml|csv))/
 const MAX_BINARY_BYTES = 15 * 1024 * 1024
 const MAX_TEXT_CHARS = 250_000
 
@@ -148,6 +174,52 @@ function b64(buf: ArrayBuffer) {
   let s = ''
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
   return btoa(s)
+}
+
+// Resultados reais da execução, para o Documentador
+async function executionContext(admin: SupabaseClient, req: Record<string, any>) {
+  if (!req.project_id) return '\n# Execução\nAinda não há projeto nem execução.'
+  let q = admin.from('cycle_tests').select('id, status, last_run_id, tests(name)').eq('project_id', req.project_id)
+  if (req.cycle_id) q = q.eq('cycle_id', req.cycle_id)
+  const { data: cts } = await q.order('position').limit(300)
+  const [{ data: defects }, { count: totalTests }] = await Promise.all([
+    admin.from('defects').select('number, title, severity, status, description').eq('project_id', req.project_id).order('number').limit(200),
+    admin.from('tests').select('id', { count: 'exact', head: true }).eq('project_id', req.project_id),
+  ])
+  const lines = ['\n# Execução']
+  lines.push(`Testes no projeto: ${totalTests ?? 0}. Testes planeados para execução${req.cycle_id ? ' (ciclo do AaaS)' : ''}: ${cts?.length ?? 0}.`)
+  const by: Record<string, number> = {}
+  for (const c of cts ?? []) by[c.status] = (by[c.status] ?? 0) + 1
+  lines.push(`Estado: ${Object.entries(by).map(([k, v]) => `${k} ${v}`).join(', ') || 'sem execuções'}`)
+  for (const c of cts ?? []) lines.push(`- ${(c as any).tests?.name ?? '?'}: ${c.status}`)
+  const runIds = (cts ?? []).map((c) => c.last_run_id).filter(Boolean)
+  if (runIds.length) {
+    const { data: bad } = await admin.from('run_steps').select('run_id, position, action, expected_result, actual_result, status')
+      .in('run_id', runIds).in('status', ['failed', 'blocked']).order('position').limit(200)
+    const nameByRun = new Map((cts ?? []).map((c) => [c.last_run_id, (c as any).tests?.name ?? '?']))
+    if (bad?.length) {
+      lines.push('\nSteps falhados ou bloqueados (última execução de cada teste):')
+      for (const b of bad) {
+        lines.push(`- ${nameByRun.get(b.run_id)} · step ${b.position} (${b.status}): ${b.action} | esperado: ${b.expected_result ?? '-'} | obtido: ${b.actual_result ?? '-'}`)
+      }
+    }
+  }
+  if (defects?.length) {
+    lines.push('\nDefeitos do projeto:')
+    for (const d of defects) lines.push(`- #${d.number} [${d.severity} · ${d.status}] ${d.title}${d.description ? `: ${String(d.description).slice(0, 300)}` : ''}`)
+  } else lines.push('Sem defeitos registados.')
+  return lines.join('\n')
+}
+
+// Envia por email as notificações pendentes, através da função "notify" (com o token de quem pediu o trabalho)
+async function emailNotifications(token: string) {
+  try {
+    await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/notify`, {
+      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: '{}',
+    })
+  } catch (e) {
+    console.error('notify', e)
+  }
 }
 
 async function buildContext(admin: SupabaseClient, req: Record<string, any>, action: Action) {
@@ -162,6 +234,18 @@ async function buildContext(admin: SupabaseClient, req: Record<string, any>, act
     const { data } = await admin.from('tests').select('name').eq('project_id', req.project_id).order('name')
     tests = data ?? []
   }
+  // Conhecimento partilhado pelos outros pedidos do mesmo cliente
+  let sharedKnowledge: Record<string, any>[] = []
+  if (req.client?.trim()) {
+    const { data: sibs } = await admin.from('aaas_requests').select('id, number, title')
+      .eq('org_id', req.org_id).ilike('client', req.client.trim()).neq('id', req.id)
+    const sibIds = (sibs ?? []).map((r) => r.id)
+    if (sibIds.length) {
+      const { data } = await admin.from('aaas_knowledge').select('*').in('request_id', sibIds).eq('shared', true).order('kind').limit(300)
+      const title = new Map((sibs ?? []).map((r) => [r.id, `n.º ${r.number} ${r.title}`]))
+      sharedKnowledge = (data ?? []).map((k) => ({ ...k, from: title.get(k.request_id) }))
+    }
+  }
 
   const qById = new Map((questions ?? []).map((q) => [q.id, q]))
   const lines: string[] = []
@@ -171,19 +255,31 @@ async function buildContext(admin: SupabaseClient, req: Record<string, any>, act
   if (req.system_name || req.system_url) lines.push(`Sistema em teste: ${req.system_name ?? ''} ${req.system_url ?? ''}`.trim())
   if (req.test_types?.length) lines.push(`Tipos de teste pedidos: ${req.test_types.join(', ')}`)
   if (req.due_date) lines.push(`Prazo: ${req.due_date}`)
+  if (req.client) lines.push(`Cliente: ${req.client}`)
   if (req.scope_summary) lines.push(`\n# Síntese do âmbito (última versão)\n${req.scope_summary}`)
 
-  if (questions?.length) {
+  const published = (questions ?? []).filter((q) => q.published_at)
+  const drafts = (questions ?? []).filter((q) => !q.published_at)
+  if (published.length) {
     lines.push('\n# Perguntas e respostas')
-    for (const q of questions) {
+    for (const q of published) {
       const ans = q.status === 'answered' ? q.answer : q.status === 'skipped' ? '(o testador saltou esta pergunta)' : '(ainda sem resposta)'
       lines.push(`- [ronda ${q.round} · ${q.topic}] P: ${q.question}\n  R: ${ans}`)
     }
   }
+  if (drafts.length) {
+    lines.push('\n# Perguntas em rascunho (ainda à espera de revisão do gestor; não as repitas)')
+    for (const q of drafts) lines.push(`- [${q.topic}] ${q.question}`)
+  }
   if (knowledge?.length) {
     lines.push('\n# Base de conhecimento')
-    for (const k of knowledge) lines.push(`- [${k.kind} · ${k.source}] ${k.title}: ${k.content}`)
+    for (const k of knowledge) lines.push(`- [${k.kind} · ${k.source}${k.shared ? ' · partilhado' : ''}] ${k.title}: ${k.content}`)
   }
+  if (sharedKnowledge.length) {
+    lines.push(`\n# Conhecimento partilhado de outros projetos do cliente ${req.client} (confirma se se aplica a este pedido)`)
+    for (const k of sharedKnowledge) lines.push(`- [${k.kind} · de ${k.from}] ${k.title}: ${k.content}`)
+  }
+  if (action === 'document') lines.push(await executionContext(admin, req))
   if (action === 'design_tests' || action === 'test_data') {
     if (tests.length) lines.push(`\n# Testes que já existem no projeto\n${tests.map((t) => `- ${t.name}`).join('\n')}`)
     const tcs = (proposals ?? []).filter((p) => p.kind === 'test_case' && p.status !== 'rejected')
@@ -203,7 +299,7 @@ async function buildContext(admin: SupabaseClient, req: Record<string, any>, act
   let binary = 0
   let textChars = 0
   const skipped: string[] = []
-  for (const a of attachments ?? []) {
+  for (const a of action === 'document' ? [] : attachments ?? []) {
     const about = a.question_id && qById.get(a.question_id) ? ` (anexo à resposta: "${qById.get(a.question_id)!.question}")` : ''
     const mime = (a.mime_type ?? '').toLowerCase()
     if (a.extracted_text) {
@@ -231,7 +327,7 @@ async function buildContext(admin: SupabaseClient, req: Record<string, any>, act
   return { text: lines.join('\n'), blocks }
 }
 
-async function runAgent(admin: SupabaseClient, runId: string, req: Record<string, any>, action: Action, instructions: string | null, lang: string) {
+async function runAgent(admin: SupabaseClient, runId: string, req: Record<string, any>, action: Action, instructions: string | null, lang: string, callerId: string, token: string) {
   const model = Deno.env.get('AAAS_MODEL') ?? 'claude-opus-5-5'
   try {
     const ctx = await buildContext(admin, req, action)
@@ -277,19 +373,21 @@ async function runAgent(admin: SupabaseClient, runId: string, req: Record<string
         const { error } = await admin.from('aaas_questions').insert(qs.map((q, i) => ({
           org_id: req.org_id, request_id: req.id, round, position: i,
           topic: TOPICS.includes(q.topic) ? q.topic : 'other', question: q.question, rationale: q.rationale || null,
+          published_at: null,   // rascunho: o gestor revê e publica
         })))
         if (error) throw new Error(error.message)
       }
-      summary = qs.length ? `${qs.length} pergunta(s) na ronda ${round}. ${out.summary ?? ''}` : `Sem perguntas novas. ${out.summary ?? ''}`
+      summary = qs.length ? `${qs.length} pergunta(s) em rascunho na ronda ${round}, à espera de revisão. ${out.summary ?? ''}` : `Sem perguntas novas. ${out.summary ?? ''}`
       if (out.enough_information && req.status === 'clarifying' && !qs.length) {
         await admin.from('aaas_requests').update({ status: 'ready' }).eq('id', req.id)
       }
-      const to = req.assigned_to ?? req.requested_by
-      if (qs.length && to) {
+      // Avisa o gestor que fez o pedido (se não foi ele a pedir as perguntas, já que está a ver o ecrã)
+      if (qs.length && req.requested_by && req.requested_by !== callerId) {
         await admin.from('notifications').insert({
-          org_id: req.org_id, user_id: to, kind: 'aaas_questions',
-          title: `${qs.length} pergunta(s) do agente Analista: ${req.title}`, link: `/aaas/${req.id}`,
+          org_id: req.org_id, user_id: req.requested_by, kind: 'aaas_review',
+          title: `${qs.length} pergunta(s) do Analista para rever: ${req.title}`, link: `/aaas/${req.id}`,
         })
+        await emailNotifications(token)
       }
     } else if (action === 'consolidate') {
       const items = (out.knowledge ?? []) as { kind: string; title: string; content: string }[]
@@ -298,6 +396,7 @@ async function runAgent(admin: SupabaseClient, runId: string, req: Record<string
         const { error } = await admin.from('aaas_knowledge').insert(items.map((k) => ({
           org_id: req.org_id, request_id: req.id, project_id: req.project_id,
           kind: KINDS.includes(k.kind) ? k.kind : 'other', title: k.title, content: k.content, source: 'agent', created_by: null,
+          shared: !!(k as { shared?: boolean }).shared && !!req.client,
         })))
         if (error) throw new Error(error.message)
       }
@@ -306,6 +405,20 @@ async function runAgent(admin: SupabaseClient, runId: string, req: Record<string
         status: req.status === 'clarifying' ? 'ready' : req.status,
       }).eq('id', req.id)
       summary = `Base de conhecimento atualizada com ${items.length} item(ns) e síntese do âmbito revista.`
+    } else if (action === 'document') {
+      const { error } = await admin.from('aaas_reports').insert({
+        org_id: req.org_id, request_id: req.id, run_id: runId, content: out, created_by: callerId,
+      })
+      if (error) throw new Error(error.message)
+      const rec: Record<string, string> = { go: 'avançar', go_with_risks: 'avançar com riscos', no_go: 'não avançar', not_enough_data: 'dados insuficientes' }
+      summary = `Relatório escrito. Recomendação: ${rec[out.recommendation] ?? out.recommendation}.`
+      if (req.requested_by && req.requested_by !== callerId) {
+        await admin.from('notifications').insert({
+          org_id: req.org_id, user_id: req.requested_by, kind: 'aaas_report',
+          title: `Relatório de testes pronto: ${req.title}`, link: `/aaas/${req.id}`,
+        })
+        await emailNotifications(token)
+      }
     } else {
       const isTests = action === 'design_tests'
       const list = (isTests ? out.tests : out.datasets) ?? []
@@ -317,11 +430,12 @@ async function runAgent(admin: SupabaseClient, runId: string, req: Record<string
         if (error) throw new Error(error.message)
       }
       summary = `${list.length} ${isTests ? 'teste(s)' : 'conjunto(s) de dados'} proposto(s). ${out.summary ?? ''}`
-      if (req.requested_by) {
+      if (req.requested_by && req.requested_by !== callerId) {
         await admin.from('notifications').insert({
           org_id: req.org_id, user_id: req.requested_by, kind: 'aaas_proposals',
           title: `${isTests ? 'Testes' : 'Massa de dados'} propostos para aprovação: ${req.title}`, link: `/aaas/${req.id}`,
         })
+        await emailNotifications(token)
       }
     }
     await admin.from('aaas_agent_runs').update({
@@ -352,7 +466,9 @@ Deno.serve(async (req) => {
     const { data: member } = await admin.from('organization_members').select('role')
       .eq('org_id', request.org_id).eq('user_id', caller.user.id).maybeSingle()
     const allowed = action === 'questions' || action === 'consolidate' ? ['org_admin', 'test_manager', 'tester'] : ['org_admin', 'test_manager']
-    if (!member || !allowed.includes(member.role)) return json({ error: 'sem permissão' }, 403)
+    // Os respondentes escolhidos no pedido (ex.: utilizadores do cliente com perfil Leitor) também podem enviar as respostas ao Analista
+    const responder = action === 'questions' && (request.assigned_to === caller.user.id || (request.responders ?? []).includes(caller.user.id))
+    if (!member || (!allowed.includes(member.role) && !responder)) return json({ error: 'sem permissão' }, 403)
 
     if (!Deno.env.get('ANTHROPIC_API_KEY')) {
       return json({ error: 'Falta configurar o segredo ANTHROPIC_API_KEY nas Edge Functions do Supabase.' }, 400)
@@ -369,7 +485,7 @@ Deno.serve(async (req) => {
     }).select('id').single()
     if (error || !run) return json({ error: error?.message ?? 'erro ao registar a tarefa' }, 500)
 
-    EdgeRuntime.waitUntil(runAgent(admin, run.id, request, action, instructions, body.lang === 'en' ? 'en' : 'pt'))
+    EdgeRuntime.waitUntil(runAgent(admin, run.id, request, action, instructions, body.lang === 'en' ? 'en' : 'pt', caller.user.id, token))
     return json({ run_id: run.id })
   } catch (e) {
     return json({ error: String(e) }, 500)

@@ -7,12 +7,13 @@ import { useMembers } from '../context/MembersContext'
 import { useOrg } from '../context/OrgContext'
 import { useTree } from '../context/TreeContext'
 import {
-  AAAS_KINDS, AAAS_STATUSES, AAAS_TEST_TYPES, agentCanRead, callAgent, datasetCsv, downloadText, isStale, openAttachment,
+  AAAS_KINDS, AAAS_STATUSES, AAAS_TEST_TYPES, AAAS_TOPICS, agentCanRead, callAgent, canAnswer, datasetCsv, downloadText, isStale, openAttachment,
   uploadAttachment, type AaasAction, type AaasAttachment, type AaasKnowledge, type AaasProposal, type AaasQuestion,
   type AaasRequest, type AaasRun, type AaasStatus, type DatasetPayload, type TestCasePayload,
 } from '../lib/aaas'
 import { supabase } from '../lib/supabase'
 import { canEditStructure, canExecute, memberLabel } from '../lib/types'
+import { ExecutionTab, ReportTab } from './AaasExecution'
 
 function AaasStatusBadge({ status }: { status: AaasStatus }) {
   const { t } = useTranslation()
@@ -50,17 +51,19 @@ export function AaasListPage() {
         <li><strong>{t('aaas.flow.questions')}</strong><span>{t('aaas.flow.questionsText')}</span></li>
         <li><strong>{t('aaas.flow.knowledge')}</strong><span>{t('aaas.flow.knowledgeText')}</span></li>
         <li><strong>{t('aaas.flow.proposals')}</strong><span>{t('aaas.flow.proposalsText')}</span></li>
+        <li><strong>{t('aaas.flow.execution')}</strong><span>{t('aaas.flow.executionText')}</span></li>
       </ol>
       {!rows ? <p className="muted">{t('common.loading')}</p> : rows.length === 0 ? (
         <div className="placeholder">{t('aaas.empty')}</div>
       ) : (
         <table className="table">
-          <thead><tr><th>#</th><th>{t('aaas.request')}</th><th>{t('aaas.statusLabel')}</th><th>{t('entity.project')}</th><th>{t('aaas.tester')}</th><th>{t('aaas.dueDate')}</th></tr></thead>
+          <thead><tr><th>#</th><th>{t('aaas.request')}</th><th>{t('aaas.client')}</th><th>{t('aaas.statusLabel')}</th><th>{t('entity.project')}</th><th>{t('aaas.tester')}</th><th>{t('aaas.dueDate')}</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="muted">{r.number}</td>
                 <td><Link to={`/aaas/${r.id}`}><strong>{r.title}</strong></Link>{r.system_name && <div className="muted small">{r.system_name}</div>}</td>
+                <td className="small">{r.client ?? '—'}</td>
                 <td><AaasStatusBadge status={r.status} /></td>
                 <td>{r.project_id ? <Link to={`/projects/${r.project_id}`}>{projects.find((p) => p.id === r.project_id)?.name ?? '—'}</Link> : '—'}</td>
                 <td>{memberLabel(byId(r.assigned_to))}</td>
@@ -70,19 +73,44 @@ export function AaasListPage() {
           </tbody>
         </table>
       )}
-      {creating && <NewRequestModal onClose={() => setCreating(false)} />}
+      {creating && <NewRequestModal clients={clientsOf(rows ?? [])} onClose={() => setCreating(false)} />}
     </div>
   )
 }
 
-function NewRequestModal({ onClose }: { onClose: () => void }) {
+const clientsOf = (rows: Pick<AaasRequest, 'client'>[]) =>
+  [...new Set(rows.map((r) => r.client?.trim()).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b))
+
+/** Escolha de quem responde às perguntas: membros da equipa e/ou utilizadores do cliente com acesso à plataforma */
+function ResponderPicker({ value, onChange, exclude }: { value: string[]; onChange: (v: string[]) => void; exclude?: string | null }) {
+  const { t } = useTranslation()
+  const { members } = useMembers()
+  const list = members.filter((m) => m.user_id !== exclude)
+  if (!list.length) return null
+  return (
+    <fieldset className="check-grid">
+      <legend>{t('aaas.responders')} <span className="muted">({t('common.optional')})</span></legend>
+      {list.map((m) => (
+        <label key={m.user_id} className="check-row">
+          <input type="checkbox" checked={value.includes(m.user_id)}
+            onChange={() => onChange(value.includes(m.user_id) ? value.filter((x) => x !== m.user_id) : [...value, m.user_id])} />
+          {memberLabel(m)} <span className="muted small">· {t(`roles.${m.role}`)}</span>
+        </label>
+      ))}
+      <span className="muted small span-all">{t('aaas.respondersHint')}</span>
+    </fieldset>
+  )
+}
+
+function NewRequestModal({ onClose, clients }: { onClose: () => void; clients: string[] }) {
   const { t, i18n } = useTranslation()
   const { org } = useOrg()
   const { members } = useMembers()
   const { session } = useAuth()
   const { reload } = useTree()
   const navigate = useNavigate()
-  const [v, setV] = useState({ title: '', request: '', objective: '', system_name: '', system_url: '', due_date: '', assigned_to: '' })
+  const [v, setV] = useState({ title: '', request: '', objective: '', system_name: '', system_url: '', due_date: '', assigned_to: '', client: '' })
+  const [responders, setResponders] = useState<string[]>([])
   const [types, setTypes] = useState<string[]>(['functional'])
   const [files, setFiles] = useState<File[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -103,6 +131,7 @@ function NewRequestModal({ onClose }: { onClose: () => void }) {
       org_id: org.id, project_id: proj.data.id, title, request: v.request.trim(), objective: v.objective.trim() || null,
       system_name: v.system_name.trim() || null, system_url: v.system_url.trim() || null, test_types: types,
       due_date: v.due_date || null, assigned_to: v.assigned_to || session?.user.id || null,
+      client: v.client.trim() || null, responders: responders.filter((x) => x !== (v.assigned_to || session?.user.id)),
     }).select('id').single()
     if (req.error) { setBusy(null); return setError(req.error.message) }
     for (const f of files) {
@@ -121,6 +150,11 @@ function NewRequestModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal title={t('aaas.newRequest')} onClose={onClose}>
       <form className="form" onSubmit={submit}>
+        <label>{t('aaas.client')} <span className="muted">({t('common.optional')})</span>
+          <input list="aaas-clients" value={v.client} onChange={(e) => setV({ ...v, client: e.target.value })} placeholder="WA FENIX" />
+          <datalist id="aaas-clients">{clients.map((c) => <option key={c} value={c} />)}</datalist>
+          <span className="muted small">{t('aaas.clientHint')}</span>
+        </label>
         <label>{t('aaas.requestTitle')}<input autoFocus required maxLength={200} value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} placeholder={t('aaas.requestTitleHint')} /></label>
         <label>{t('aaas.requestText')}
           <textarea required rows={5} value={v.request} onChange={(e) => setV({ ...v, request: e.target.value })} placeholder={t('aaas.requestTextHint')} />
@@ -149,6 +183,7 @@ function NewRequestModal({ onClose }: { onClose: () => void }) {
           <label>{t('aaas.dueDate')} <span className="muted">({t('common.optional')})</span>
             <input type="date" value={v.due_date} onChange={(e) => setV({ ...v, due_date: e.target.value })} /></label>
         </div>
+        <ResponderPicker value={responders} onChange={setResponders} exclude={v.assigned_to || session?.user.id} />
         <label>{t('aaas.attachments')} <span className="muted">({t('common.optional')})</span>
           <input type="file" multiple onChange={(e) => setFiles(Array.from(e.target.files ?? []))} />
           <span className="muted small">{t('aaas.attachHint')}</span>
@@ -167,15 +202,20 @@ function NewRequestModal({ onClose }: { onClose: () => void }) {
 
 // ---------------------------------------------------------------- Pedido
 
-type Tab = 'conversation' | 'knowledge' | 'tests' | 'data' | 'activity'
+type Tab = 'conversation' | 'knowledge' | 'tests' | 'data' | 'execution' | 'report' | 'activity'
+const TABS: Tab[] = ['conversation', 'knowledge', 'tests', 'data', 'execution', 'report', 'activity'] 
+export type SharedItem = AaasKnowledge & { from: string }
 
 export function AaasRequestPage() {
   const { requestId } = useParams()
   const { t, i18n } = useTranslation()
   const { org, role } = useOrg()
   const { byId } = useMembers()
+  const { session } = useAuth()
   const { projects } = useTree()
   const [req, setReq] = useState<AaasRequest | null>(null)
+  const [shared, setShared] = useState<SharedItem[]>([])
+  const [editing, setEditing] = useState(false)
   const [questions, setQuestions] = useState<AaasQuestion[]>([])
   const [attachments, setAttachments] = useState<AaasAttachment[]>([])
   const [knowledge, setKnowledge] = useState<AaasKnowledge[]>([])
@@ -198,7 +238,17 @@ export function AaasRequestPage() {
       supabase.from('aaas_proposals').select('*').eq('request_id', requestId).order('created_at'),
     ])
     if (!r.data) return setNotFound(true)
-    setReq(r.data as AaasRequest)
+    const rq = r.data as AaasRequest
+    setReq(rq)
+    // Conhecimento partilhado pelos outros pedidos do mesmo cliente
+    if (rq.client?.trim()) {
+      const { data: sibs } = await supabase.from('aaas_requests').select('id, number, title')
+        .eq('org_id', rq.org_id).ilike('client', rq.client.trim()).neq('id', rq.id)
+      const ids = (sibs ?? []).map((x) => x.id)
+      const { data: sk } = ids.length ? await supabase.from('aaas_knowledge').select('*').in('request_id', ids).eq('shared', true).order('kind') : { data: [] }
+      const name = new Map((sibs ?? []).map((x) => [x.id, `${x.number} · ${x.title}`]))
+      setShared(((sk ?? []) as AaasKnowledge[]).map((k) => ({ ...k, from: name.get(k.request_id) ?? '' })))
+    } else setShared([])
     setQuestions((q.data ?? []) as AaasQuestion[])
     setAttachments((a.data ?? []) as AaasAttachment[])
     setKnowledge((k.data ?? []) as AaasKnowledge[])
@@ -225,7 +275,8 @@ export function AaasRequestPage() {
     lastRunning.current = null
     if (!done) return
     if (done.status === 'error') setAgentError(done.error)
-    else setTab(done.action === 'design_tests' ? 'tests' : done.action === 'test_data' ? 'data' : done.action === 'consolidate' ? 'knowledge' : 'conversation')
+    else setTab(done.action === 'design_tests' ? 'tests' : done.action === 'test_data' ? 'data' : done.action === 'consolidate' ? 'knowledge'
+      : done.action === 'document' ? 'report' : done.action === 'execute' ? 'execution' : 'conversation')
   }, [running, runs])
 
   const run = async (action: AaasAction) => {
@@ -242,7 +293,9 @@ export function AaasRequestPage() {
 
   const manager = canEditStructure(role)
   const executor = canExecute(role)
-  const openQ = questions.filter((q) => q.status === 'open').length
+  const answerer = canAnswer(req, role, session?.user.id)
+  const openQ = questions.filter((q) => q.published_at && q.status === 'open').length
+  const drafts = questions.filter((q) => !q.published_at).length
   const testProps = proposals.filter((p) => p.kind === 'test_case') as AaasProposal<TestCasePayload>[]
   const dataProps = proposals.filter((p) => p.kind === 'test_data') as AaasProposal<DatasetPayload>[]
   const project = projects.find((p) => p.id === req.project_id)
@@ -258,6 +311,7 @@ export function AaasRequestPage() {
       <div className="title-row">
         <h1>{req.title}</h1>
         <div className="title-actions">
+          {manager && <button type="button" className="btn ghost small" onClick={() => setEditing(true)}>{t('common.edit')}</button>}
           {manager ? (
             <select value={req.status} onChange={(e) => setStatus(e.target.value as AaasStatus)} aria-label={t('aaas.statusLabel')}>
               {AAAS_STATUSES.map((s) => <option key={s} value={s}>{t(`aaas.status.${s}`)}</option>)}
@@ -267,7 +321,9 @@ export function AaasRequestPage() {
       </div>
       <div className="aaas-meta muted small">
         {project && <span>{t('entity.project')}: <Link to={`/projects/${project.id}`}>{project.name}</Link></span>}
+        {req.client && <span>{t('aaas.client')}: <strong>{req.client}</strong></span>}
         <span>{t('aaas.tester')}: {memberLabel(byId(req.assigned_to))}</span>
+        {req.responders.length > 0 && <span>{t('aaas.responders')}: {req.responders.map((u) => memberLabel(byId(u))).join(', ')}</span>}
         <span>{t('aaas.requestedBy')}: {memberLabel(byId(req.requested_by))}</span>
         {req.due_date && <span>{t('aaas.dueDate')}: {req.due_date}</span>}
         {req.system_url && <span><a href={req.system_url} target="_blank" rel="noreferrer">{req.system_name || req.system_url}</a></span>}
@@ -288,19 +344,22 @@ export function AaasRequestPage() {
           running={running ?? null}
           manager={manager}
           executor={executor}
+          answerer={answerer}
           instructions={instructions}
           setInstructions={setInstructions}
           onRun={run}
+          onOpen={setTab}
           answered={questions.filter((q) => q.status !== 'open').length}
         />
       </div>
       {agentError && <p className="error agent-error">{t('aaas.agentFailed')}: {agentError}</p>}
 
       <div className="tabs" role="tablist">
-        {(['conversation', 'knowledge', 'tests', 'data', 'activity'] as Tab[]).map((x) => (
+        {TABS.map((x) => (
           <button key={x} type="button" role="tab" aria-selected={tab === x} className={tab === x ? 'active' : ''} onClick={() => setTab(x)}>
             {t(`aaas.tabs.${x}`)}
             {x === 'conversation' && openQ > 0 && <span className="tab-count">{openQ}</span>}
+            {x === 'conversation' && manager && drafts > 0 && <span className="tab-count draft-count" title={t('aaas.review.badge')}>✎ {drafts}</span>}
             {x === 'knowledge' && <span className="tab-count muted-count">{knowledge.length}</span>}
             {x === 'tests' && testProps.some((p) => p.status === 'proposed') && <span className="tab-count">{testProps.filter((p) => p.status === 'proposed').length}</span>}
             {x === 'data' && dataProps.some((p) => p.status === 'proposed') && <span className="tab-count">{dataProps.filter((p) => p.status === 'proposed').length}</span>}
@@ -309,23 +368,76 @@ export function AaasRequestPage() {
       </div>
 
       {tab === 'conversation' && (
-        <ConversationTab req={req} questions={questions} attachments={attachments} executor={executor} manager={manager}
+        <ConversationTab req={req} questions={questions} attachments={attachments} executor={answerer} manager={manager}
           busy={!!running} onChange={load} onAskMore={() => run('questions')} />
       )}
       {tab === 'knowledge' && (
-        <KnowledgeTab req={req} knowledge={knowledge} attachments={attachments} executor={executor} manager={manager} onChange={load} />
+        <KnowledgeTab req={req} knowledge={knowledge} shared={shared} attachments={attachments} executor={executor} manager={manager} onChange={load} />
+      )}
+      {tab === 'execution' && <ExecutionTab req={req} manager={manager} onChange={load} />}
+      {tab === 'report' && (
+        <ReportTab req={req} manager={manager} busy={!!running}
+          reloadKey={runs.filter((r) => r.action === 'document' && r.status === 'done').map((r) => r.id).join()}
+          onDocument={() => void run('document')} />
       )}
       {tab === 'tests' && <TestsTab req={req} proposals={testProps} manager={manager} onChange={load} />}
       {tab === 'data' && <DataTab proposals={dataProps} manager={manager} onChange={load} />}
       {tab === 'activity' && <ActivityTab runs={runs} />}
+      {editing && <RequestSettingsModal req={req} clients={req.client ? [req.client] : []} onClose={() => setEditing(false)} onSaved={load} />}
     </div>
   )
 }
 
-function AgentsPanel({ running, manager, executor, instructions, setInstructions, onRun, answered }: {
+function RequestSettingsModal({ req, clients, onClose, onSaved }: { req: AaasRequest; clients: string[]; onClose: () => void; onSaved: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const { members } = useMembers()
+  const [v, setV] = useState({ title: req.title, client: req.client ?? '', assigned_to: req.assigned_to ?? '', due_date: req.due_date ?? '' })
+  const [responders, setResponders] = useState<string[]>(req.responders)
+  const [error, setError] = useState<string | null>(null)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    const { error: err } = await supabase.from('aaas_requests').update({
+      title: v.title.trim(), client: v.client.trim() || null, assigned_to: v.assigned_to || null, due_date: v.due_date || null,
+      responders: responders.filter((x) => x !== v.assigned_to),
+    }).eq('id', req.id)
+    if (err) return setError(err.message)
+    await onSaved()
+    onClose()
+  }
+  return (
+    <Modal title={t('aaas.editRequest')} onClose={onClose}>
+      <form className="form" onSubmit={submit}>
+        <label>{t('aaas.requestTitle')}<input required maxLength={200} value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} /></label>
+        <div className="row">
+          <label>{t('aaas.client')}
+            <input list="aaas-clients-edit" value={v.client} onChange={(e) => setV({ ...v, client: e.target.value })} />
+            <datalist id="aaas-clients-edit">{clients.map((c) => <option key={c} value={c} />)}</datalist>
+          </label>
+          <label>{t('aaas.dueDate')}<input type="date" value={v.due_date} onChange={(e) => setV({ ...v, due_date: e.target.value })} /></label>
+        </div>
+        <label>{t('aaas.tester')}
+          <select value={v.assigned_to} onChange={(e) => setV({ ...v, assigned_to: e.target.value })}>
+            <option value="">—</option>
+            {members.map((m) => <option key={m.user_id} value={m.user_id}>{memberLabel(m)} · {t(`roles.${m.role}`)}</option>)}
+          </select>
+        </label>
+        <ResponderPicker value={responders} onChange={setResponders} exclude={v.assigned_to} />
+        {error && <p className="error">{error}</p>}
+        <div className="actions">
+          <button type="button" className="btn ghost" onClick={onClose}>{t('common.cancel')}</button>
+          <button className="btn primary">{t('common.save')}</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
+function AgentsPanel({ running, manager, executor, answerer, instructions, setInstructions, onRun, onOpen, answered }: {
   running: AaasRun | null
   manager: boolean
   executor: boolean
+  answerer: boolean
+  onOpen: (tab: Tab) => void
   instructions: string
   setInstructions: (v: string) => void
   onRun: (a: AaasAction) => void
@@ -350,7 +462,7 @@ function AgentsPanel({ running, manager, executor, instructions, setInstructions
           <strong>{t('aaas.agent.analyst')}</strong>
           <span className="muted small">{t('aaas.agentRole.analyst')}</span>
           <div className="row-actions">
-            <button type="button" className="btn ghost small" disabled={disabled || !executor} onClick={() => go('questions')}>{t('aaas.action.questions')}</button>
+            <button type="button" className="btn ghost small" disabled={disabled || !answerer} onClick={() => go('questions')}>{t('aaas.action.questions')}</button>
             <button type="button" className="btn ghost small" disabled={disabled || !executor || answered === 0} onClick={() => go('consolidate')}>{t('aaas.action.consolidate')}</button>
           </div>
         </div>
@@ -366,6 +478,20 @@ function AgentsPanel({ running, manager, executor, instructions, setInstructions
           <span className="muted small">{t('aaas.agentRole.data')}</span>
           <div className="row-actions">
             <button type="button" className="btn ghost small" disabled={disabled || !manager} onClick={() => go('test_data')}>{t('aaas.action.test_data')}</button>
+          </div>
+        </div>
+        <div className="agent-card">
+          <strong>{t('aaas.agent.executor')}</strong>
+          <span className="muted small">{t('aaas.agentRole.executor')}</span>
+          <div className="row-actions">
+            <button type="button" className="btn ghost small" onClick={() => onOpen('execution')}>{t('aaas.action.openExecution')}</button>
+          </div>
+        </div>
+        <div className="agent-card">
+          <strong>{t('aaas.agent.documenter')}</strong>
+          <span className="muted small">{t('aaas.agentRole.documenter')}</span>
+          <div className="row-actions">
+            <button type="button" className="btn ghost small" disabled={disabled || !manager} onClick={() => go('document')}>{t('aaas.action.document')}</button>
           </div>
         </div>
       </div>
@@ -392,17 +518,21 @@ function ConversationTab({ req, questions, attachments, executor, manager, busy,
   onAskMore: () => void
 }) {
   const { t } = useTranslation()
-  const rounds = useMemo(() => [...new Set(questions.map((q) => q.round))], [questions])
-  const open = questions.filter((q) => q.status === 'open').length
+  const published = useMemo(() => questions.filter((q) => q.published_at), [questions])
+  const drafts = questions.filter((q) => !q.published_at)
+  const rounds = useMemo(() => [...new Set(published.map((q) => q.round))], [published])
+  const open = published.filter((q) => q.status === 'open').length
   const general = attachments.filter((a) => !a.question_id)
 
   return (
     <div className="conversation">
-      {questions.length === 0 && <div className="placeholder">{busy ? t('aaas.waitingQuestions') : t('aaas.noQuestions')}</div>}
+      {manager && <DraftReview req={req} drafts={drafts} lastRound={Math.max(0, ...questions.map((q) => q.round))} busy={busy} onChange={onChange} />}
+      {published.length === 0 && drafts.length === 0 && <div className="placeholder">{busy ? t('aaas.waitingQuestions') : t('aaas.noQuestions')}</div>}
+      {published.length === 0 && drafts.length > 0 && !manager && <div className="placeholder">{t('aaas.review.waiting')}</div>}
       {rounds.map((round) => (
         <section key={round} className="round">
           <h3>{t('aaas.round', { n: round })}</h3>
-          {questions.filter((q) => q.round === round).map((q) => (
+          {published.filter((q) => q.round === round).map((q) => (
             <QuestionCard key={q.id} req={req} q={q} attachments={attachments.filter((a) => a.question_id === q.id)}
               executor={executor} manager={manager} onChange={onChange} />
           ))}
@@ -414,13 +544,82 @@ function ConversationTab({ req, questions, attachments, executor, manager, busy,
         <AttachmentList items={general} manager={manager} onChange={onChange} />
         {executor && <Uploader req={req} questionId={null} onDone={onChange} />}
       </section>
-      {executor && questions.length > 0 && (
+      {executor && published.length > 0 && (
         <div className="finish-bar">
           <span className="muted">{open > 0 ? t('aaas.openLeft', { count: open }) : t('aaas.allAnswered')}</span>
           <button type="button" className="btn primary" disabled={busy} onClick={onAskMore}>{t('aaas.sendAnswers')}</button>
         </div>
       )}
     </div>
+  )
+}
+
+/** O gestor revê as perguntas do Analista (edita, apaga, acrescenta) antes de as publicar para quem responde */
+function DraftReview({ req, drafts, lastRound, busy, onChange }: {
+  req: AaasRequest
+  drafts: AaasQuestion[]
+  lastRound: number
+  busy: boolean
+  onChange: () => Promise<void>
+}) {
+  const { t } = useTranslation()
+  const { byId } = useMembers()
+  const [working, setWorking] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [published, setPublished] = useState<number | null>(null)
+  if (!drafts.length && published == null) return null
+  const who = [req.assigned_to, ...req.responders].filter(Boolean).map((u) => memberLabel(byId(u))).join(', ')
+
+  const wrap = async (fn: () => Promise<string | null | undefined>) => {
+    setWorking(true)
+    setError(null)
+    const err = await fn()
+    if (err) setError(err)
+    setWorking(false)
+    await onChange()
+  }
+  const update = (q: AaasQuestion, patch: Partial<AaasQuestion>) =>
+    wrap(async () => (await supabase.from('aaas_questions').update(patch).eq('id', q.id)).error?.message)
+  const remove = (q: AaasQuestion) => wrap(async () => (await supabase.from('aaas_questions').delete().eq('id', q.id)).error?.message)
+  const add = () => wrap(async () => (await supabase.from('aaas_questions').insert({
+    org_id: req.org_id, request_id: req.id, round: Math.max(1, drafts[0]?.round ?? lastRound + 1),
+    position: drafts.length, topic: 'other', question: t('aaas.review.newQuestion'),
+  })).error?.message)
+  const publish = () => wrap(async () => {
+    const { data, error: err } = await supabase.rpc('aaas_publish_questions', { p_request: req.id })
+    if (err) return err.message
+    setPublished(Number(data ?? 0))
+    void supabase.functions.invoke('notify').catch(() => undefined)
+    return null
+  })
+
+  if (!drafts.length) {
+    return <p className="info">{t('aaas.review.published', { count: published ?? 0, who: who || '—' })}</p>
+  }
+  return (
+    <section className="panel draft-review">
+      <h2>{t('aaas.review.title', { count: drafts.length })}</h2>
+      <p className="muted small">{t('aaas.review.hint', { who: who || t('aaas.review.nobody') })}</p>
+      {drafts.map((q) => (
+        <article key={q.id} className="question q-draft">
+          <div className="question-head">
+            <select value={q.topic} disabled={working} onChange={(e) => void update(q, { topic: e.target.value })} aria-label={t('aaas.kindLabel')}>
+              {AAAS_TOPICS.map((x) => <option key={x} value={x}>{t(`aaas.topic.${x}`)}</option>)}
+            </select>
+            <span className="spacer" />
+            <button type="button" className="link small danger-link" disabled={working} onClick={() => void remove(q)}>{t('common.delete')}</button>
+          </div>
+          <textarea rows={2} defaultValue={q.question} disabled={working}
+            onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== q.question && void update(q, { question: e.target.value.trim() })} />
+          {q.rationale && <p className="muted small why">{t('aaas.why')}: {q.rationale}</p>}
+        </article>
+      ))}
+      {error && <p className="error">{error}</p>}
+      <div className="actions">
+        <button type="button" className="btn ghost small" disabled={working} onClick={() => void add()}>＋ {t('aaas.review.add')}</button>
+        <button type="button" className="btn primary small" disabled={working || busy} onClick={() => void publish()}>{t('aaas.review.publish', { count: drafts.length })}</button>
+      </div>
+    </section>
   )
 }
 
@@ -537,9 +736,10 @@ function AttachmentList({ items, manager, onChange }: { items: AaasAttachment[];
 
 // ---------------------------------------------------------------- Base de conhecimento
 
-function KnowledgeTab({ req, knowledge, attachments, executor, manager, onChange }: {
+function KnowledgeTab({ req, knowledge, shared, attachments, executor, manager, onChange }: {
   req: AaasRequest
   knowledge: AaasKnowledge[]
+  shared: SharedItem[]
   attachments: AaasAttachment[]
   executor: boolean
   manager: boolean
@@ -555,6 +755,11 @@ function KnowledgeTab({ req, knowledge, attachments, executor, manager, onChange
     await supabase.from('aaas_knowledge').delete().eq('id', k.id)
     await onChange()
   }
+  const toggleShare = async (k: AaasKnowledge) => {
+    await supabase.from('aaas_knowledge').update({ shared: !k.shared }).eq('id', k.id)
+    await onChange()
+  }
+  const sharedKinds = AAAS_KINDS.filter((k) => shared.some((x) => x.kind === k))
 
   return (
     <div className="knowledge">
@@ -571,7 +776,11 @@ function KnowledgeTab({ req, knowledge, attachments, executor, manager, onChange
               <div className="kb-head">
                 <strong>{k.title}</strong>
                 <span className={`badge src-${k.source}`}>{t(`aaas.source.${k.source}`)}</span>
+                {k.shared && <span className="badge shared" title={t('aaas.sharedHint', { client: req.client })}>⇄ {t('aaas.sharedBadge')}</span>}
                 <span className="spacer" />
+                {executor && req.client && (
+                  <button type="button" className="link small" onClick={() => void toggleShare(k)}>{k.shared ? t('aaas.unshare') : t('aaas.share')}</button>
+                )}
                 {executor && <button type="button" className="link small" onClick={() => setEditing(k)}>{t('common.edit')}</button>}
                 {(manager || k.created_by === session?.user.id) && <button type="button" className="link small danger-link" onClick={() => void remove(k)}>{t('common.delete')}</button>}
               </div>
@@ -580,6 +789,28 @@ function KnowledgeTab({ req, knowledge, attachments, executor, manager, onChange
           ))}
         </section>
       ))}
+      {req.client && (
+        <section className="panel shared-kb">
+          <h2>{t('aaas.sharedTitle', { client: req.client })}</h2>
+          <p className="muted small">{t('aaas.sharedIntro', { client: req.client })}</p>
+          {shared.length === 0 && <p className="muted small">{t('aaas.sharedNone')}</p>}
+          {sharedKinds.map((kind) => (
+            <div key={kind} className="kb-group">
+              <h3>{t(`aaas.kind.${kind}`)}</h3>
+              {shared.filter((k) => k.kind === kind).map((k) => (
+                <article key={k.id} className="kb-item">
+                  <div className="kb-head">
+                    <strong>{k.title}</strong>
+                    <span className="spacer" />
+                    <Link className="small muted" to={`/aaas/${k.request_id}`}>{t('aaas.fromRequest', { name: k.from })}</Link>
+                  </div>
+                  <p className="pre">{k.content}</p>
+                </article>
+              ))}
+            </div>
+          ))}
+        </section>
+      )}
       <section className="panel">
         <h2>{t('aaas.allAttachments')}</h2>
         {attachments.length === 0 ? <p className="muted small">{t('aaas.noAttachments')}</p> : <AttachmentList items={attachments} manager={manager} onChange={onChange} />}
@@ -593,12 +824,12 @@ function KnowledgeTab({ req, knowledge, attachments, executor, manager, onChange
 
 function KnowledgeForm({ req, item, onClose, onSaved }: { req: AaasRequest; item: AaasKnowledge | null; onClose: () => void; onSaved: () => Promise<void> }) {
   const { t } = useTranslation()
-  const [v, setV] = useState({ kind: item?.kind ?? 'system', title: item?.title ?? '', content: item?.content ?? '' })
+  const [v, setV] = useState({ kind: item?.kind ?? 'system', title: item?.title ?? '', content: item?.content ?? '', shared: item?.shared ?? false })
   const [error, setError] = useState<string | null>(null)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     // Um item editado por uma pessoa passa a "manual" para o Analista não o substituir na próxima consolidação
-    const row = { kind: v.kind, title: v.title.trim(), content: v.content.trim(), source: 'manual' as const }
+    const row = { kind: v.kind, title: v.title.trim(), content: v.content.trim(), source: 'manual' as const, shared: !!req.client && v.shared }
     const { error: err } = item
       ? await supabase.from('aaas_knowledge').update(row).eq('id', item.id)
       : await supabase.from('aaas_knowledge').insert({ ...row, org_id: req.org_id, request_id: req.id, project_id: req.project_id })
@@ -618,6 +849,10 @@ function KnowledgeForm({ req, item, onClose, onSaved }: { req: AaasRequest; item
           <label>{t('common.name')}<input required autoFocus value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} /></label>
         </div>
         <label>{t('aaas.content')}<textarea required rows={8} value={v.content} onChange={(e) => setV({ ...v, content: e.target.value })} /></label>
+        {req.client && (
+          <label className="check-row"><input type="checkbox" checked={v.shared} onChange={(e) => setV({ ...v, shared: e.target.checked })} />
+            {t('aaas.shareWith', { client: req.client })}</label>
+        )}
         {item?.source === 'agent' && <p className="muted small">{t('aaas.editAgentHint')}</p>}
         {error && <p className="error">{error}</p>}
         <div className="actions">

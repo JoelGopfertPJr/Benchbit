@@ -367,3 +367,23 @@ code.script { display: block; margin-top: 6px; font-size: 12px; color: var(--mut
 .check-grid legend { font-weight: 600; font-size: 13px; padding: 0 4px; }
 .check-grid .check-row { margin: 4px 0; font-weight: 400; flex-direction: row; }
 .aaas .panels.aaas-top { margin-bottom: 8px; }
+
+/* AaaS 1.3: revisão das perguntas, conhecimento partilhado, Executor e Documentador */
+.tab-count.draft-count { background: #fdf1dc; color: #92600f; margin-left: 4px; }
+.draft-review { border-left: 3px solid #e0a43a; margin-bottom: 16px; }
+.question.q-draft { background: #fffaf0; }
+.question.q-draft textarea { width: 100%; }
+.badge.shared { background: #e4edfb; color: #2b4c78; }
+.shared-kb { border-left: 3px solid #2b4c78; }
+.check-grid .span-all { grid-column: 1 / -1; }
+.badge.rec-go { background: #e3f6ef; color: #137153; }
+.badge.rec-go_with_risks { background: #fdf1dc; color: #92600f; }
+.badge.rec-no_go { background: #fbe7e6; color: #a8322d; }
+.badge.rec-not_enough_data { background: #eef1f5; color: #5f6b7a; }
+.report-body h3 { margin: 16px 0 6px; font-size: 15px; }
+.report-body ul { margin: 0 0 8px 18px; }
+.execution .placeholder .btn { margin-top: 10px; }
+.agents .agent-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+.agents .agent-card .row-actions { justify-content: flex-start; }
+.agent-card .row-actions .btn { white-space: normal; text-align: left; }
+.execution .section-head { flex-wrap: wrap; gap: 8px; }

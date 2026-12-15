@@ -49,6 +49,15 @@ Versão 1.1 (pedidos da especificação funcional v1.1):
 - "Novo teste" dentro de "Adicionar testes" no cenário; o teste criado fica selecionado (RF-BIB-06).
 - Fluxograma do fluxo de trabalho na Ajuda, por perfil (RF-NAV-02).
 
+Versão 1.3 (AaaS: revisão, Executor, Documentador, conhecimento do cliente):
+
+- **Revisão das perguntas**: as perguntas do Analista chegam como rascunho; o gestor edita, apaga ou acrescenta e publica. Só então quem responde as vê e é avisado na app e por email.
+- **Vários respondentes**: além do testador principal, o pedido pode ter respondentes da equipa e/ou utilizadores do cliente com acesso à plataforma (mesmo com perfil Leitor), que respondem e anexam ficheiros.
+- **Cliente e conhecimento partilhado**: cada pedido pode indicar o cliente (ex.: WA FENIX). Itens da base de conhecimento marcados como partilhados aparecem e são usados pelos agentes nos outros pedidos do mesmo cliente.
+- **Executor**: prepara um ciclo com os testes do projeto e corre na extensão BenchBit Recorder os steps gravados, guardando capturas antes/depois como evidência; os steps manuais ficam para os testadores.
+- **Documentador**: escreve o relatório (sumário executivo, secções, riscos, recomendação avançar / avançar com riscos / não avançar, próximos passos) a partir dos resultados e defeitos; exporta Word/PDF com logótipo, tabelas de resultados e, opcionalmente, a evidência.
+- Emails do AaaS (perguntas para responder, perguntas para rever, propostas, relatório) pela função `notify` (Resend).
+
 Versão 1.2 (AaaS, primeira versão para avaliação):
 
 - Menu **AaaS**: o gestor faz um pedido de testes e nasce um Projeto de Testes ligado ao pedido.

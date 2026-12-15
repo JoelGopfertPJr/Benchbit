@@ -1,4 +1,5 @@
-// Envia por email as notificações pendentes (passagem ao testador seguinte, por teste ou por step).
+// Envia por email as notificações pendentes: passagem ao testador seguinte (por teste ou por step) e avisos do AaaS
+// (perguntas para responder ou rever, propostas para aprovar, relatório pronto).
 // Precisa do segredo RESEND_API_KEY e, opcionalmente, NOTIFY_FROM ("BenchBit <noreply@dominio>")
 // e APP_URL (ex.: https://benchbit.netlify.app). Sem RESEND_API_KEY, as notificações ficam só na app.
 import { createClient } from 'npm:@supabase/supabase-js@2'
@@ -26,6 +27,29 @@ const TEXT = {
   },
 }
 
+// Avisos do AaaS: o título da notificação já diz o que aconteceu
+const AAAS_KINDS = ['aaas_questions', 'aaas_review', 'aaas_proposals', 'aaas_report']
+const AAAS_TEXT = {
+  pt: {
+    intro: {
+      aaas_questions: 'O agente Analista tem perguntas para si sobre um pedido de testes. Pode responder por texto e anexar exemplos ou documentos.',
+      aaas_review: 'O agente Analista preparou perguntas que precisam da sua revisão antes de seguirem para quem responde.',
+      aaas_proposals: 'Os agentes têm propostas à espera da sua aprovação.',
+      aaas_report: 'O agente Documentador terminou o relatório de testes.',
+    } as Record<string, string>,
+    open: 'Abrir no BenchBit',
+  },
+  en: {
+    intro: {
+      aaas_questions: 'The Analyst agent has questions for you about a test request. You can answer in text and attach examples or documents.',
+      aaas_review: 'The Analyst agent drafted questions that need your review before they go to the responders.',
+      aaas_proposals: 'The agents have proposals waiting for your approval.',
+      aaas_report: 'The Documenter agent has finished the test report.',
+    } as Record<string, string>,
+    open: 'Open in BenchBit',
+  },
+}
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 Deno.serve(async (req) => {
@@ -47,8 +71,10 @@ Deno.serve(async (req) => {
     if (!orgIds.length) return json({ sent: 0 })
 
     const { data: pending } = await admin
-      .from('notifications').select('id, user_id, title, link')
-      .in('org_id', orgIds).is('emailed_at', null).in('kind', ['handoff', 'step_handoff']).limit(20)
+      .from('notifications').select('id, user_id, kind, title, link')
+      .in('org_id', orgIds).is('emailed_at', null).in('kind', ['handoff', 'step_handoff', ...AAAS_KINDS])
+      // Só as recentes e as mais novas primeiro, para que envios falhados antigos não bloqueiem a fila
+      .gte('created_at', new Date(Date.now() - 2 * 86400_000).toISOString()).order('created_at', { ascending: false }).limit(20)
 
     let sent = 0
     for (const n of pending ?? []) {
@@ -62,8 +88,11 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           from,
           to: profile.email,
-          subject: TEXT[lang].subject(n.title),
-          html: TEXT[lang].body(title, `${appUrl}${n.link ?? '/'}`),
+          subject: AAAS_KINDS.includes(n.kind) ? `BenchBit: ${n.title}` : TEXT[lang].subject(n.title),
+          html: AAAS_KINDS.includes(n.kind)
+            ? `<p>${lang === 'en' ? 'Hello' : 'Olá'},</p><p>${AAAS_TEXT[lang].intro[n.kind]}</p><p><strong>${title}</strong></p>` +
+              `<p><a href="${appUrl}${n.link ?? '/'}">${AAAS_TEXT[lang].open}</a></p>`
+            : TEXT[lang].body(title, `${appUrl}${n.link ?? '/'}`),
         }),
       })
       if (res.ok) {

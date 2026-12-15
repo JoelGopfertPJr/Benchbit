@@ -212,7 +212,9 @@
     "handoff": "É a sua vez de testar: {{name}}",
     "step_handoff": "É a sua vez num step: {{name}}",
     "aaas_questions": "{{name}}",
-    "aaas_proposals": "{{name}}"
+    "aaas_proposals": "{{name}}",
+    "aaas_review": "{{name}}",
+    "aaas_report": "{{name}}"
   },
   "dashboard": {
     "title": "Dashboard de testes",
@@ -414,7 +416,9 @@
       "knowledge": "Conhecimento",
       "knowledgeText": "Respostas e anexos alimentam a base de conhecimento do projeto, que cresce a cada ronda.",
       "proposals": "Propostas",
-      "proposalsText": "O Desenhador propõe casos de teste e o agente de Dados a massa de dados. O gestor aprova e os testes entram na biblioteca."
+      "proposalsText": "O Desenhador propõe casos de teste e o agente de Dados a massa de dados. O gestor aprova e os testes entram na biblioteca.",
+      "execution": "Execução e relatório",
+      "executionText": "O Executor corre os testes gravados com a extensão; o Documentador junta resultados e evidência num relatório Word/PDF."
     },
     "newRequest": "Novo pedido",
     "empty": "Ainda não há pedidos. Crie o primeiro com \"Novo pedido\".",
@@ -458,18 +462,25 @@
     "agent": {
       "analyst": "Analista",
       "designer": "Desenhador",
-      "data": "Dados"
+      "data": "Dados",
+      "executor": "Executor",
+      "documenter": "Documentador"
     },
     "agentRole": {
       "analyst": "Faz perguntas ao testador e consolida a base de conhecimento.",
       "designer": "Propõe casos de teste com steps, a partir do conhecimento.",
-      "data": "Propõe massa de dados sintética para os testes."
+      "data": "Propõe massa de dados sintética para os testes.",
+      "executor": "Prepara o ciclo e corre os testes gravados com a extensão, guardando a evidência.",
+      "documenter": "Escreve o relatório de testes com recomendação, a partir dos resultados."
     },
     "action": {
       "questions": "Pedir perguntas",
       "consolidate": "Consolidar conhecimento",
       "design_tests": "Propor testes",
-      "test_data": "Propor massa de dados"
+      "test_data": "Propor massa de dados",
+      "execute": "Executar testes",
+      "document": "Escrever relatório",
+      "openExecution": "Abrir execução"
     },
     "working": "{{agent}} a trabalhar: {{action}}. Pode demorar um a três minutos.",
     "agentFailed": "O agente não conseguiu terminar",
@@ -480,7 +491,9 @@
       "knowledge": "Base de conhecimento",
       "tests": "Testes propostos",
       "data": "Massa de dados",
-      "activity": "Atividade dos agentes"
+      "activity": "Atividade dos agentes",
+      "execution": "Execução",
+      "report": "Relatório"
     },
     "waitingQuestions": "O Analista está a preparar as perguntas…",
     "noQuestions": "Ainda não há perguntas. Use \"Pedir perguntas\" no painel dos agentes.",
@@ -586,6 +599,79 @@
       "in_progress": "Em testes",
       "done": "Concluído",
       "cancelled": "Cancelado"
+    },
+    "client": "Cliente",
+    "clientHint": "O conhecimento marcado como partilhado passa para os outros pedidos do mesmo cliente.",
+    "responders": "Também respondem",
+    "respondersHint": "Membros da equipa e/ou utilizadores do cliente com acesso à plataforma (mesmo com perfil Leitor). Recebem as perguntas por email quando o gestor as publica.",
+    "editRequest": "Editar pedido",
+    "review": {
+      "title_one": "{{count}} pergunta do Analista para rever",
+      "title_other": "{{count}} perguntas do Analista para rever",
+      "hint": "Só os gestores veem estas perguntas. Edite, apague ou acrescente e depois publique: quem responde ({{who}}) é avisado na app e por email.",
+      "nobody": "ninguém escolhido ainda; use Editar",
+      "add": "Acrescentar pergunta",
+      "newQuestion": "Nova pergunta",
+      "publish_one": "Publicar {{count}} pergunta e notificar",
+      "publish_other": "Publicar {{count}} perguntas e notificar",
+      "published_one": "{{count}} pergunta publicada. Avisados: {{who}}.",
+      "published_other": "{{count}} perguntas publicadas. Avisados: {{who}}.",
+      "waiting": "O Analista preparou perguntas que o gestor está a rever. Aparecem aqui quando forem publicadas.",
+      "badge": "Perguntas em rascunho para rever"
+    },
+    "share": "Partilhar com o cliente",
+    "unshare": "Deixar de partilhar",
+    "sharedBadge": "partilhado",
+    "sharedHint": "Visível e usado pelos agentes nos outros pedidos de {{client}}",
+    "shareWith": "Partilhar com os outros pedidos de {{client}}",
+    "sharedTitle": "Conhecimento partilhado de {{client}}",
+    "sharedIntro": "Itens partilhados noutros pedidos de {{client}}. Os agentes também os usam neste pedido (confirmando se se aplicam).",
+    "sharedNone": "Ainda não há conhecimento partilhado de outros pedidos deste cliente.",
+    "fromRequest": "do pedido {{name}}",
+    "exec": {
+      "hint": "O Executor prepara um ciclo com os testes do projeto e corre na extensão os steps gravados, com capturas antes/depois como evidência. Os steps manuais ficam para os testadores, na página de execução de cada teste.",
+      "preparing": "A preparar o ciclo…",
+      "cycleDescription": "Ciclo preparado pelo agente Executor do AaaS.",
+      "noCycle_one": "O projeto tem {{count}} teste. Prepare o ciclo de execução para os pôr a correr.",
+      "noCycle_other": "O projeto tem {{count}} testes. Prepare o ciclo de execução para os pôr a correr.",
+      "noTests": "O projeto ainda não tem testes. Aprove testes propostos ou crie-os na biblioteca.",
+      "prepare": "Preparar ciclo de execução",
+      "openCycle": "Abrir o ciclo",
+      "counts": "{{total}} teste(s) no ciclo, {{auto}} com gravação",
+      "addMissing_one": "Acrescentar {{count}} teste novo",
+      "addMissing_other": "Acrescentar {{count}} testes novos",
+      "run_one": "Executar {{count}} teste gravado",
+      "run_other": "Executar {{count}} testes gravados",
+      "running": "Executor a correr {{n}}/{{total}}: {{name}}. Não feche esta janela.",
+      "notReached": "Não executado: um step anterior falhou.",
+      "summary": "{{total}} teste(s) executado(s): {{passed}} passaram, {{failed}} com falhas; {{pending}} com steps manuais pendentes.",
+      "empty": "O ciclo não tem testes.",
+      "type": "Tipo",
+      "automated": "gravado",
+      "mixed": "{{auto}} gravados + {{manual}} manuais",
+      "manual": "manual",
+      "noScripts": "Nenhum teste tem steps gravados. Grave-os com a extensão na página do teste; até lá, os testadores executam-nos manualmente."
+    },
+    "report": {
+      "hint": "O Documentador lê o âmbito, a base de conhecimento, os resultados da execução e os defeitos, e escreve o relatório com uma recomendação. O Word/PDF junta esse texto às tabelas de resultados e, se quiser, à evidência.",
+      "write": "Escrever relatório",
+      "rewrite": "Escrever nova versão",
+      "writing": "O Documentador está a escrever o relatório…",
+      "none": "Ainda não há relatório. Use \"Escrever relatório\" depois de executar os testes.",
+      "docTitle": "Relatório de testes (AaaS)",
+      "executiveSummary": "Sumário executivo",
+      "recommendation": "Recomendação",
+      "risks": "Riscos residuais",
+      "nextSteps": "Próximos passos",
+      "withEvidence": "Incluir evidência (capturas) dos testes",
+      "version": "Versão",
+      "versionN": "Versão {{n}}",
+      "rec": {
+        "go": "Avançar",
+        "go_with_risks": "Avançar com riscos",
+        "no_go": "Não avançar",
+        "not_enough_data": "Dados insuficientes"
+      }
     }
   }
 }

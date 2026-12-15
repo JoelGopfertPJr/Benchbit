@@ -1,8 +1,8 @@
 import { supabase } from './supabase'
 
 export type AaasStatus = 'clarifying' | 'ready' | 'in_progress' | 'done' | 'cancelled'
-export type AaasAction = 'questions' | 'consolidate' | 'design_tests' | 'test_data'
-export type AaasAgent = 'analyst' | 'designer' | 'data'
+export type AaasAction = 'questions' | 'consolidate' | 'design_tests' | 'test_data' | 'document'
+export type AaasAgent = 'analyst' | 'designer' | 'data' | 'executor' | 'documenter'
 
 export const AAAS_STATUSES: AaasStatus[] = ['clarifying', 'ready', 'in_progress', 'done', 'cancelled']
 export const AAAS_TEST_TYPES = ['functional', 'integration', 'regression', 'uat', 'e2e', 'performance', 'security', 'migration'] as const
@@ -25,8 +25,15 @@ export interface AaasRequest {
   scope_summary: string | null
   assigned_to: string | null
   requested_by: string | null
+  client: string | null
+  responders: string[]
+  cycle_id: string | null
   created_at: string
 }
+
+/** Quem pode responder às perguntas: gestores, testadores e os respondentes escolhidos no pedido (mesmo com perfil Leitor). */
+export const canAnswer = (req: Pick<AaasRequest, 'assigned_to' | 'responders'>, role: string | null | undefined, me: string | undefined) =>
+  role === 'org_admin' || role === 'test_manager' || role === 'tester' || (!!me && (req.assigned_to === me || req.responders.includes(me)))
 
 export interface AaasQuestion {
   id: string
@@ -40,6 +47,8 @@ export interface AaasQuestion {
   status: 'open' | 'answered' | 'skipped'
   answered_by: string | null
   answered_at: string | null
+  published_at: string | null
+  created_at: string
 }
 
 export interface AaasAttachment {
@@ -62,6 +71,7 @@ export interface AaasKnowledge {
   title: string
   content: string
   source: 'agent' | 'answer' | 'attachment' | 'manual'
+  shared: boolean
   created_by: string | null
   updated_at: string
 }
@@ -69,7 +79,7 @@ export interface AaasKnowledge {
 export interface AaasRun {
   id: string
   agent: AaasAgent
-  action: AaasAction
+  action: AaasAction | 'execute'
   status: 'running' | 'done' | 'error'
   instructions: string | null
   summary: string | null
@@ -110,6 +120,24 @@ export interface AaasProposal<P = TestCasePayload | DatasetPayload> {
   applied_test_id: string | null
   decided_by: string | null
   decided_at: string | null
+  created_at: string
+}
+
+export type Recommendation = 'go' | 'go_with_risks' | 'no_go' | 'not_enough_data'
+export interface ReportContent {
+  executive_summary: string
+  sections: { title: string; body: string }[]
+  risks: string[]
+  recommendation: Recommendation
+  recommendation_text: string
+  next_steps: string[]
+}
+export interface AaasReport {
+  id: string
+  request_id: string
+  run_id: string | null
+  content: ReportContent
+  created_by: string | null
   created_at: string
 }
 

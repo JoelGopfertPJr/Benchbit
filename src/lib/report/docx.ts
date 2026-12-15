@@ -64,6 +64,17 @@ export async function renderDocx(doc: ReportDoc): Promise<Blob> {
     }))
   }
 
+  for (const n of doc.narrative ?? []) {
+    body.push(p(n.title, { bold: true, size: 26, color: n.tone ? TONE[n.tone] : NAVY, before: 280, after: 120 }))
+    for (const line of n.text.split('\n').filter((l) => l.trim())) {
+      const bullet = /^\s*[-•]\s+/.test(line)
+      body.push(new Paragraph({
+        spacing: { after: 80 }, indent: bullet ? { left: 360, hanging: 220 } : undefined,
+        children: [new TextRun({ text: bullet ? `•  ${line.replace(/^\s*[-•]\s+/, '')}` : line, size: 20, font: FONT })],
+      }))
+    }
+  }
+
   for (const tb of doc.tables) {
     body.push(p(tb.title, { bold: true, size: 26, color: NAVY, before: 280, after: 120 }))
     const tot = (tb.widths ?? tb.head.map(() => 1)).reduce((a, b) => a + b, 0)
