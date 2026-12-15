@@ -49,6 +49,16 @@ Versão 1.1 (pedidos da especificação funcional v1.1):
 - "Novo teste" dentro de "Adicionar testes" no cenário; o teste criado fica selecionado (RF-BIB-06).
 - Fluxograma do fluxo de trabalho na Ajuda, por perfil (RF-NAV-02).
 
+Versão 1.2 (AaaS, primeira versão para avaliação):
+
+- Menu **AaaS**: o gestor faz um pedido de testes e nasce um Projeto de Testes ligado ao pedido.
+- Conversa agente-testador: o agente **Analista** faz rondas de perguntas (âmbito, objetivo, sistema, dados, ambiente, riscos); o testador responde com texto e anexos (texto, CSV, Word .docx, PDF e imagens são lidos pelo agente).
+- Base de conhecimento incremental por pedido/projeto: o Analista consolida respostas e anexos; itens manuais ou editados não são reescritos.
+- Agente **Desenhador** propõe casos de teste com steps; ao aprovar, entram na biblioteca do projeto.
+- Agente **Dados** propõe massa de dados sintética (tabelas, CSV com `;`).
+- Registo da atividade dos agentes (tarefa, resultado, tokens).
+- Tabelas `aaas_*` e bucket `aaas` (migração `20261215180000_aaas_agentes.sql`); Edge Function `aaas-agent` com a API Claude (`claude-opus-5-5`). Segredos: `ANTHROPIC_API_KEY` (obrigatório), `AAAS_MODEL` e `AAAS_EFFORT` (opcionais).
+
 ## Desenvolvimento local
 
 ```bash

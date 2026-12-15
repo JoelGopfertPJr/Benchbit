@@ -35,7 +35,7 @@ export function Topbar() {
       <div className="brand">
         <img src="/favicon.svg" alt="" width={26} height={26} />
         <span>BenchBit</span>
-        <span className="version">1.1.1</span>
+        <span className="version">1.2.0</span>
       </div>
       <div className="org">
         {memberships.length > 1 ? (
@@ -51,6 +51,7 @@ export function Topbar() {
       </div>
       <nav className="topnav" aria-label={t('nav.main')}>
         <NavLink to="/" end>{t('nav.dashboard')}</NavLink>
+        <NavLink to="/aaas">{t('nav.aaas')}</NavLink>
         <NavLink to="/library">{t('nav.library')}</NavLink>
         <NavLink to="/reports">{t('nav.reports')}</NavLink>
         <NavLink to="/members">{t('nav.members')}</NavLink>
