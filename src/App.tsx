@@ -11,6 +11,7 @@ import { MyTestsPage } from './pages/MyTestsPage'
 import { RunPage } from './pages/RunPage'
 import { SetPasswordPage } from './pages/SetPasswordPage'
 import { TestEditorPage } from './pages/TestEditorPage'
+import { AaasListPage, AaasRequestPage } from './pages/AaasPages'
 import { AdminPage } from './pages/AdminPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { HelpPage } from './pages/HelpPage'
@@ -51,6 +52,8 @@ function Gate() {
               <Route path="/members" element={<MembersPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="/reports" element={<ReportsPage />} />
+              <Route path="/aaas" element={<AaasListPage />} />
+              <Route path="/aaas/:requestId" element={<AaasRequestPage />} />
               <Route path="/help" element={<HelpPage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

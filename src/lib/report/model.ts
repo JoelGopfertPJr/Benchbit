@@ -50,6 +50,8 @@ export interface ReportDoc {
   kpis: { label: string; value: string }[]
   tables: Table[]
   sections: TestSection[]
+  /** Texto corrido antes das tabelas (ex.: relatório do agente Documentador); linhas "- " são listas */
+  narrative?: { title: string; text: string; tone?: Tone }[]
   sectionsTitle: string
   signOff: { title: string; labels: string[] } | null
 }

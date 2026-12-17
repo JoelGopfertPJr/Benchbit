@@ -94,3 +94,41 @@ export function dataUrlToFile(dataUrl: string, name: string): File {
   for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i)
   return new File([arr], name, { type: mime })
 }
+
+// ---------- Execução por IA (extensão v1.1+) ----------
+export const AI_MIN_VERSION = '1.1.0'
+export const supportsAi = (version: string | null) => {
+  if (!version) return false
+  const [a, b] = version.split('.').map(Number)
+  return a > 1 || (a === 1 && b >= 1)
+}
+
+export interface PageElement {
+  ref: number
+  tag: string
+  selector: string
+  role?: string
+  type?: string
+  label?: string
+  text?: string
+  placeholder?: string
+  value?: string
+  checked?: boolean
+  disabled?: boolean
+  options?: string[]
+  href?: string
+}
+export interface PageSnapshot { url: string; title: string; text: string; elements: PageElement[]; screenshot: string | null }
+
+/** Liga ao separador da aplicação em teste (usa o que já está aberto; restart = volta ao URL inicial). */
+export const openSession = (url: string, restart = false) => send<{ ok: boolean; reused: boolean; url: string; error?: string }>({ type: 'session:open', url, restart })
+export const pageSnapshot = async () => {
+  const r = await send<{ ok: boolean; error?: string } & PageSnapshot>({ type: 'session:snapshot' })
+  if (!r.ok) throw new Error(r.error ?? 'snapshot')
+  return r as PageSnapshot
+}
+export const pageAct = async (step: Omit<Automation, 'kind'> & { kind: AutomationKind | 'wait' }) => {
+  const r = await send<{ ok: boolean; result?: { ok: boolean; error?: string }; error?: string }>({ type: 'session:act', step })
+  return r.result ?? { ok: false, error: r.error ?? 'sem resposta da extensão' }
+}
+export const closeSession = () => send<{ ok: boolean }>({ type: 'session:close' }).catch(() => undefined)

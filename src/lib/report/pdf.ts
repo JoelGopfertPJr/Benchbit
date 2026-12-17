@@ -109,6 +109,22 @@ export function renderPdf(doc: ReportDoc): Blob {
     y += 22
   }
 
+  for (const n of doc.narrative ?? []) {
+    heading(n.title, 12)
+    if (n.tone) { /* cor do título já indica o tom no Word; no PDF fica na cor padrão */ }
+    for (const line of n.text.split('\n').filter((l) => l.trim())) {
+      const bullet = /^\s*[-•]\s+/.test(line)
+      if (bullet) {
+        const yy = y
+        text('•', M + 1, 9.5)
+        y = yy
+        text(line.replace(/^\s*[-•]\s+/, ''), M + 5, 9.5, { width: CW - 5 })
+      } else text(line, M, 9.5)
+      y += 1.5
+    }
+    y += 2
+  }
+
   for (const tb of doc.tables) table(tb)
 
   if (doc.sections.length) {

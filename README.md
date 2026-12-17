@@ -49,6 +49,32 @@ Versão 1.1 (pedidos da especificação funcional v1.1):
 - "Novo teste" dentro de "Adicionar testes" no cenário; o teste criado fica selecionado (RF-BIB-06).
 - Fluxograma do fluxo de trabalho na Ajuda, por perfil (RF-NAV-02).
 
+Versão 1.4 (Executor com IA):
+
+- Separador **Execução** com o campo oficial **Aplicação em teste** (URL guardado no pedido e no projeto).
+- **Executar com IA**: o Executor usa o separador da aplicação que já está aberto no Chrome (mantém a sessão iniciada), lê o ecrã através da extensão e executa cada step escrito pelos agentes, verificando o resultado esperado; guarda capturas antes/depois, marca cada step e fecha a execução. Registo ao vivo e botão Parar.
+- Edge Function `aaas-exec` (uma decisão por pedido, `claude-opus-5-5` com esforço baixo; `AAAS_EXEC_MODEL`/`AAAS_EXEC_EFFORT` opcionais).
+- Extensão **BenchBit Recorder 1.1.0** (novas mensagens `session:*`): é preciso descarregá-la de novo em Administração e recarregá-la em chrome://extensions.
+
+Versão 1.3 (AaaS: revisão, Executor, Documentador, conhecimento do cliente):
+
+- **Revisão das perguntas**: as perguntas do Analista chegam como rascunho; o gestor edita, apaga ou acrescenta e publica. Só então quem responde as vê e é avisado na app e por email.
+- **Vários respondentes**: além do testador principal, o pedido pode ter respondentes da equipa e/ou utilizadores do cliente com acesso à plataforma (mesmo com perfil Leitor), que respondem e anexam ficheiros.
+- **Cliente e conhecimento partilhado**: cada pedido pode indicar o cliente (ex.: WA FENIX). Itens da base de conhecimento marcados como partilhados aparecem e são usados pelos agentes nos outros pedidos do mesmo cliente.
+- **Executor**: prepara um ciclo com os testes do projeto e corre na extensão BenchBit Recorder os steps gravados, guardando capturas antes/depois como evidência; os steps manuais ficam para os testadores.
+- **Documentador**: escreve o relatório (sumário executivo, secções, riscos, recomendação avançar / avançar com riscos / não avançar, próximos passos) a partir dos resultados e defeitos; exporta Word/PDF com logótipo, tabelas de resultados e, opcionalmente, a evidência.
+- Emails do AaaS (perguntas para responder, perguntas para rever, propostas, relatório) pela função `notify` (Resend).
+
+Versão 1.2 (AaaS, primeira versão para avaliação):
+
+- Menu **AaaS**: o gestor faz um pedido de testes e nasce um Projeto de Testes ligado ao pedido.
+- Conversa agente-testador: o agente **Analista** faz rondas de perguntas (âmbito, objetivo, sistema, dados, ambiente, riscos); o testador responde com texto e anexos (texto, CSV, Word .docx, PDF e imagens são lidos pelo agente).
+- Base de conhecimento incremental por pedido/projeto: o Analista consolida respostas e anexos; itens manuais ou editados não são reescritos.
+- Agente **Desenhador** propõe casos de teste com steps; ao aprovar, entram na biblioteca do projeto.
+- Agente **Dados** propõe massa de dados sintética (tabelas, CSV com `;`).
+- Registo da atividade dos agentes (tarefa, resultado, tokens).
+- Tabelas `aaas_*` e bucket `aaas` (migração `20261215180000_aaas_agentes.sql`); Edge Function `aaas-agent` com a API Claude (`claude-opus-5-5`). Segredos: `ANTHROPIC_API_KEY` (obrigatório), `AAAS_MODEL` e `AAAS_EFFORT` (opcionais).
+
 ## Desenvolvimento local
 
 ```bash

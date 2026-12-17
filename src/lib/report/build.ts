@@ -6,7 +6,7 @@ import {
 } from '../types'
 import { loadImg, slug, type Cell, type Img, type ReportDoc, type TestSection, type Tone } from './model'
 
-export const APP_VERSION = '1.1.1'
+export const APP_VERSION = '1.4.0'
 
 export interface ReportCtx {
   t: TFunction
