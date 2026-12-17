@@ -49,6 +49,13 @@ Versão 1.1 (pedidos da especificação funcional v1.1):
 - "Novo teste" dentro de "Adicionar testes" no cenário; o teste criado fica selecionado (RF-BIB-06).
 - Fluxograma do fluxo de trabalho na Ajuda, por perfil (RF-NAV-02).
 
+Versão 1.4 (Executor com IA):
+
+- Separador **Execução** com o campo oficial **Aplicação em teste** (URL guardado no pedido e no projeto).
+- **Executar com IA**: o Executor usa o separador da aplicação que já está aberto no Chrome (mantém a sessão iniciada), lê o ecrã através da extensão e executa cada step escrito pelos agentes, verificando o resultado esperado; guarda capturas antes/depois, marca cada step e fecha a execução. Registo ao vivo e botão Parar.
+- Edge Function `aaas-exec` (uma decisão por pedido, `claude-opus-5-5` com esforço baixo; `AAAS_EXEC_MODEL`/`AAAS_EXEC_EFFORT` opcionais).
+- Extensão **BenchBit Recorder 1.1.0** (novas mensagens `session:*`): é preciso descarregá-la de novo em Administração e recarregá-la em chrome://extensions.
+
 Versão 1.3 (AaaS: revisão, Executor, Documentador, conhecimento do cliente):
 
 - **Revisão das perguntas**: as perguntas do Analista chegam como rascunho; o gestor edita, apaga ou acrescenta e publica. Só então quem responde as vê e é avisado na app e por email.

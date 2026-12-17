@@ -391,7 +391,7 @@ export function AaasRequestPage() {
 function RequestSettingsModal({ req, clients, onClose, onSaved }: { req: AaasRequest; clients: string[]; onClose: () => void; onSaved: () => Promise<void> }) {
   const { t } = useTranslation()
   const { members } = useMembers()
-  const [v, setV] = useState({ title: req.title, client: req.client ?? '', assigned_to: req.assigned_to ?? '', due_date: req.due_date ?? '' })
+  const [v, setV] = useState({ title: req.title, client: req.client ?? '', assigned_to: req.assigned_to ?? '', due_date: req.due_date ?? '', system_name: req.system_name ?? '', system_url: req.system_url ?? '' })
   const [responders, setResponders] = useState<string[]>(req.responders)
   const [error, setError] = useState<string | null>(null)
   const submit = async (e: FormEvent) => {
@@ -399,8 +399,12 @@ function RequestSettingsModal({ req, clients, onClose, onSaved }: { req: AaasReq
     const { error: err } = await supabase.from('aaas_requests').update({
       title: v.title.trim(), client: v.client.trim() || null, assigned_to: v.assigned_to || null, due_date: v.due_date || null,
       responders: responders.filter((x) => x !== v.assigned_to),
+      system_name: v.system_name.trim() || null, system_url: v.system_url.trim() || null,
     }).eq('id', req.id)
     if (err) return setError(err.message)
+    if (req.project_id && (v.system_url.trim() || null) !== req.system_url) {
+      await supabase.from('test_projects').update({ app_url: v.system_url.trim() || null }).eq('id', req.project_id)
+    }
     await onSaved()
     onClose()
   }
@@ -414,6 +418,10 @@ function RequestSettingsModal({ req, clients, onClose, onSaved }: { req: AaasReq
             <datalist id="aaas-clients-edit">{clients.map((c) => <option key={c} value={c} />)}</datalist>
           </label>
           <label>{t('aaas.dueDate')}<input type="date" value={v.due_date} onChange={(e) => setV({ ...v, due_date: e.target.value })} /></label>
+        </div>
+        <div className="row">
+          <label>{t('aaas.systemName')}<input value={v.system_name} onChange={(e) => setV({ ...v, system_name: e.target.value })} /></label>
+          <label>{t('aaas.systemUrl')}<input type="url" placeholder="https://" value={v.system_url} onChange={(e) => setV({ ...v, system_url: e.target.value })} /></label>
         </div>
         <label>{t('aaas.tester')}
           <select value={v.assigned_to} onChange={(e) => setV({ ...v, assigned_to: e.target.value })}>

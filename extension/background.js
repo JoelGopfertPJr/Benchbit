@@ -182,6 +182,123 @@ async function replay(url, steps, appTabId) {
   return results
 }
 
+// ---------- Execução por IA (Executor do AaaS): lê a página, age um passo de cada vez ----------
+
+// Corre dentro da página: elementos interativos visíveis, com um seletor estável para cada um, e o texto visível
+function snapshotInPage() {
+  const esc = (v) => (window.CSS && CSS.escape ? CSS.escape(v) : v.replace(/[^a-zA-Z0-9_-]/g, '\\$&'))
+  const text = (el) => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim()
+  const unique = (sel) => { try { return document.querySelectorAll(sel).length === 1 } catch { return false } }
+  function selectorFor(el) {
+    const tag = el.tagName.toLowerCase()
+    for (const a of ['data-testid', 'data-test', 'data-cy', 'data-qa']) {
+      const v = el.getAttribute(a)
+      if (v && unique(`[${a}="${v}"]`)) return `[${a}="${v}"]`
+    }
+    if (el.id && !/\d{3,}|^:r|^radix-|^headlessui-/.test(el.id) && unique('#' + esc(el.id))) return '#' + esc(el.id)
+    const name = el.getAttribute('name')
+    if (name && unique(`${tag}[name="${name}"]`)) return `${tag}[name="${name}"]`
+    const aria = el.getAttribute('aria-label')
+    if (aria && unique(`${tag}[aria-label="${aria}"]`)) return `${tag}[aria-label="${aria}"]`
+    const ph = el.getAttribute('placeholder')
+    if (ph && unique(`${tag}[placeholder="${ph}"]`)) return `${tag}[placeholder="${ph}"]`
+    if (['button', 'a'].includes(tag) || el.getAttribute('role') === 'button') {
+      const t = text(el)
+      if (t && t.length <= 60 && [...document.querySelectorAll(tag)].filter((x) => text(x) === t).length === 1) return `text=${tag}|${t}`
+    }
+    const parts = []
+    let cur = el
+    while (cur && cur.nodeType === 1 && cur !== document.body) {
+      let part = cur.tagName.toLowerCase()
+      if (cur.id && !/\d{3,}/.test(cur.id)) { parts.unshift('#' + esc(cur.id)); break }
+      const sibs = cur.parentElement ? [...cur.parentElement.children].filter((c) => c.tagName === cur.tagName) : []
+      if (sibs.length > 1) part += `:nth-of-type(${sibs.indexOf(cur) + 1})`
+      parts.unshift(part)
+      if (unique(parts.join(' > '))) return parts.join(' > ')
+      cur = cur.parentElement
+    }
+    return parts.join(' > ')
+  }
+  const visible = (el) => {
+    const r = el.getBoundingClientRect()
+    const st = getComputedStyle(el)
+    return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none'
+  }
+  const labelOf = (el) => {
+    if (el.labels && el.labels[0]) return text(el.labels[0])
+    const by = el.getAttribute('aria-labelledby')
+    if (by) { const l = document.getElementById(by); if (l) return text(l) }
+    return el.getAttribute('aria-label') || el.getAttribute('title') || ''
+  }
+  const q = 'a[href], button, input, textarea, select, summary, [role="button"], [role="link"], [role="tab"], [role="menuitem"], [role="option"], [role="checkbox"], [role="combobox"], [contenteditable="true"], [onclick]'
+  const elements = []
+  for (const el of document.querySelectorAll(q)) {
+    if (elements.length >= 200) break
+    if (!visible(el) || el.closest('[data-benchbit]')) continue
+    const tag = el.tagName.toLowerCase()
+    const e = { ref: elements.length + 1, tag, selector: selectorFor(el) }
+    const role = el.getAttribute('role'); if (role) e.role = role
+    if (el.type && tag === 'input') e.type = el.type
+    const label = labelOf(el); if (label) e.label = label.slice(0, 80)
+    const t = text(el); if (t && tag !== 'select') e.text = t.slice(0, 80)
+    if (el.placeholder) e.placeholder = el.placeholder.slice(0, 60)
+    if ('value' in el && tag !== 'button' && el.type !== 'password' && el.value) e.value = String(el.value).slice(0, 80)
+    if (el.type === 'checkbox' || el.type === 'radio') e.checked = el.checked
+    if (el.disabled) e.disabled = true
+    if (tag === 'select') e.options = [...el.options].slice(0, 30).map((o) => `${o.value}=${text(o)}`)
+    if (tag === 'a' && el.getAttribute('href')) e.href = el.getAttribute('href').slice(0, 100)
+    elements.push(e)
+  }
+  return { url: location.href, title: document.title, text: text(document.body).slice(0, 8000), elements }
+}
+
+// A sessão fica no storage (o service worker pode ser suspenso entre mensagens)
+const getSession = async () => (await chrome.storage.session.get('ai')).ai ?? null
+const setSession = (ai) => (ai ? chrome.storage.session.set({ ai }) : chrome.storage.session.remove('ai'))
+
+async function findAppTab(url) {
+  let origin = null
+  try { origin = new URL(url).origin } catch { /* sem URL */ }
+  if (!origin) return null
+  const tabs = await chrome.tabs.query({})
+  return tabs.find((t) => t.url && t.url.startsWith(origin)) ?? null
+}
+
+async function sessionSnapshot(session) {
+  const tab = await chrome.tabs.get(session.tabId)
+  await chrome.tabs.update(tab.id, { active: true })
+  await chrome.windows.update(tab.windowId, { focused: true }).catch(() => {})
+  await waitComplete(tab.id)
+  await sleep(300)
+  const [out] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: snapshotInPage })
+  const screenshot = await capture(tab.windowId)
+  return { ...(out?.result ?? { url: tab.url, title: tab.title, text: '', elements: [] }), screenshot }
+}
+
+async function sessionAct(session, step) {
+  const tab = await chrome.tabs.get(session.tabId)
+  let res
+  if (step.kind === 'goto') {
+    await chrome.tabs.update(tab.id, { url: step.value || step.url })
+    await sleep(300)
+    await waitComplete(tab.id)
+    res = { ok: true }
+  } else if (step.kind === 'wait') {
+    await sleep(Math.min(10000, Number(step.value) || 1500))
+    res = { ok: true }
+  } else {
+    try {
+      const [out] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: performInPage, args: [{ ...step, timeout: 5000 }] })
+      res = out?.result ?? { ok: false, error: 'Sem resposta da página' }
+    } catch (e) {
+      res = { ok: false, error: String(e?.message ?? e) }
+    }
+    await sleep(step.wait ?? 800)
+    await waitComplete(tab.id)
+  }
+  return res
+}
+
 // Mensagens vindas da aplicação BenchBit
 chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
   ;(async () => {
@@ -218,6 +335,40 @@ chrome.runtime.onMessageExternal.addListener((msg, sender, reply) => {
       }
       case 'replay':
         return reply({ ok: true, results: await replay(msg.url, msg.steps ?? [], sender.tab?.id) })
+      case 'session:open': {
+        // Usa o separador da aplicação que já está aberto (mantém a sessão iniciada); se não houver, abre um
+        let tab = await findAppTab(msg.url)
+        const reused = !!tab
+        if (!tab) {
+          tab = await chrome.tabs.create({ url: msg.url, active: true })
+          await waitComplete(tab.id)
+        } else if (msg.restart) {
+          await chrome.tabs.update(tab.id, { url: msg.url, active: true })
+          await sleep(300)
+          await waitComplete(tab.id)
+        }
+        await setSession({ tabId: tab.id, appTabId: sender.tab?.id ?? null })
+        return reply({ ok: true, reused, url: tab.url })
+      }
+      case 'session:snapshot': {
+        const session = await getSession()
+        if (!session) return reply({ ok: false, error: 'sem sessão' })
+        return reply({ ok: true, ...(await sessionSnapshot(session)) })
+      }
+      case 'session:act': {
+        const session = await getSession()
+        if (!session) return reply({ ok: false, error: 'sem sessão' })
+        return reply({ ok: true, result: await sessionAct(session, msg.step ?? {}) })
+      }
+      case 'session:close': {
+        const session = await getSession()
+        if (session?.appTabId) {
+          const app = await chrome.tabs.get(session.appTabId).catch(() => null)
+          if (app) { await chrome.tabs.update(app.id, { active: true }); await chrome.windows.update(app.windowId, { focused: true }).catch(() => {}) }
+        }
+        await setSession(null)
+        return reply({ ok: true })
+      }
       default:
         return reply({ ok: false, error: 'mensagem desconhecida' })
     }

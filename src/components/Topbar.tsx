@@ -35,7 +35,7 @@ export function Topbar() {
       <div className="brand">
         <img src="/favicon.svg" alt="" width={26} height={26} />
         <span>BenchBit</span>
-        <span className="version">1.3.0</span>
+        <span className="version">1.4.0</span>
       </div>
       <div className="org">
         {memberships.length > 1 ? (

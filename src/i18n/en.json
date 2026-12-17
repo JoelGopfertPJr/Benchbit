@@ -629,7 +629,7 @@
     "sharedNone": "No knowledge shared by other requests of this client yet.",
     "fromRequest": "from request {{name}}",
     "exec": {
-      "hint": "The Executor prepares a cycle with the project tests and runs the recorded steps in the extension, with before/after screenshots as evidence. Manual steps stay with the testers, on each test execution page.",
+      "hint": "The Executor runs the tests on the application above. With AI, it reads the screen through the extension and carries out each step written by the agents (clicks, inputs, checking the expected result), keeping before/after screenshots as evidence. Recorded steps are replayed as recorded.",
       "preparing": "Preparing the cycle…",
       "cycleDescription": "Cycle prepared by the AaaS Executor agent.",
       "noCycle_one": "The project has {{count}} test. Prepare the execution cycle to run it.",
@@ -650,7 +650,21 @@
       "automated": "recorded",
       "mixed": "{{auto}} recorded + {{manual}} manual",
       "manual": "manual",
-      "noScripts": "No test has recorded steps. Record them with the extension on the test page; until then, testers run them manually."
+      "noScripts": "No test has recorded steps. Record them with the extension on the test page; until then, testers run them manually.",
+      "appTitle": "Application under test",
+      "openApp": "Open the application",
+      "urlSaved": "URL saved.",
+      "appHint": "This is where you officially tell the Executor which application to test. Open it in another Chrome tab and sign in: the Executor uses that tab (or opens a new one).",
+      "updateExtension": "The installed extension (v{{version}}) only replays recordings. For the AI Executor download v1.1 from Administration and, in chrome://extensions, replace the folder and click Reload.",
+      "aiNeeds": "Needs the application URL and extension v1.1 or later.",
+      "runAi_one": "Run {{count}} test with AI",
+      "runAi_other": "Run {{count}} tests with AI",
+      "runOne": "Run with AI",
+      "stop": "Stop",
+      "stopped": "Execution stopped.",
+      "aiLogInstr": "AI execution of {{count}} test(s)",
+      "tooManyRounds": "Blocked: the step was not completed in 6 attempts.",
+      "aiSummary": "{{total}} test(s) run with AI: {{passed}} passed, {{failed}} with defects, {{blocked}} blocked. Tokens: {{tokens}}."
     },
     "report": {
       "hint": "The Documenter reads the scope, the knowledge base, the execution results and the defects, and writes the report with a recommendation. The Word/PDF adds that text to the results tables and, optionally, the evidence.",

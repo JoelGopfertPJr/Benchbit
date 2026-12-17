@@ -629,7 +629,7 @@
     "sharedNone": "Ainda não há conhecimento partilhado de outros pedidos deste cliente.",
     "fromRequest": "do pedido {{name}}",
     "exec": {
-      "hint": "O Executor prepara um ciclo com os testes do projeto e corre na extensão os steps gravados, com capturas antes/depois como evidência. Os steps manuais ficam para os testadores, na página de execução de cada teste.",
+      "hint": "O Executor corre os testes na aplicação indicada acima. Com IA, lê o ecrã através da extensão e executa cada step escrito pelos agentes (cliques, preenchimentos, verificações do resultado esperado), guardando capturas antes/depois como evidência. Os steps gravados são reexecutados tal como foram gravados.",
       "preparing": "A preparar o ciclo…",
       "cycleDescription": "Ciclo preparado pelo agente Executor do AaaS.",
       "noCycle_one": "O projeto tem {{count}} teste. Prepare o ciclo de execução para os pôr a correr.",
@@ -650,7 +650,21 @@
       "automated": "gravado",
       "mixed": "{{auto}} gravados + {{manual}} manuais",
       "manual": "manual",
-      "noScripts": "Nenhum teste tem steps gravados. Grave-os com a extensão na página do teste; até lá, os testadores executam-nos manualmente."
+      "noScripts": "Nenhum teste tem steps gravados. Grave-os com a extensão na página do teste; até lá, os testadores executam-nos manualmente.",
+      "appTitle": "Aplicação em teste",
+      "openApp": "Abrir a aplicação",
+      "urlSaved": "URL guardado.",
+      "appHint": "É aqui que diz oficialmente ao Executor qual é a aplicação. Abra-a noutro separador do Chrome e inicie sessão: o Executor usa esse separador (se não houver, abre um novo).",
+      "updateExtension": "A extensão instalada (v{{version}}) só reexecuta gravações. Para o Executor com IA descarregue a v1.1 em Administração e, em chrome://extensions, substitua a pasta e carregue em Recarregar.",
+      "aiNeeds": "Precisa do URL da aplicação e da extensão v1.1 ou superior.",
+      "runAi_one": "Executar {{count}} teste com IA",
+      "runAi_other": "Executar {{count}} testes com IA",
+      "runOne": "Executar com IA",
+      "stop": "Parar",
+      "stopped": "Execução interrompida.",
+      "aiLogInstr": "Execução com IA de {{count}} teste(s)",
+      "tooManyRounds": "Bloqueado: o passo não ficou concluído em 6 tentativas.",
+      "aiSummary": "{{total}} teste(s) executados com IA: {{passed}} passaram, {{failed}} com defeito, {{blocked}} bloqueados. Tokens: {{tokens}}."
     },
     "report": {
       "hint": "O Documentador lê o âmbito, a base de conhecimento, os resultados da execução e os defeitos, e escreve o relatório com uma recomendação. O Word/PDF junta esse texto às tabelas de resultados e, se quiser, à evidência.",

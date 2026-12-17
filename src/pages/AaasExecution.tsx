@@ -1,5 +1,5 @@
 // AaaS · agente Executor (corre no browser com a extensão de gravação) e agente Documentador (relatório Word/PDF)
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { StatusBadge } from '../components/StatusBadge'
@@ -9,7 +9,10 @@ import { useOrg } from '../context/OrgContext'
 import { useTree } from '../context/TreeContext'
 import type { AaasReport, AaasRequest, Recommendation } from '../lib/aaas'
 import { uploadEvidence } from '../lib/evidence'
-import { dataUrlToFile, detectRecorder, replay, type Automation } from '../lib/recorder'
+import {
+  closeSession, dataUrlToFile, detectRecorder, openSession, pageAct, pageSnapshot, replay, supportsAi,
+  type Automation, type PageSnapshot,
+} from '../lib/recorder'
 import { buildScopeReport } from '../lib/report/build'
 import type { Tone } from '../lib/report/model'
 import { slug } from '../lib/report/model'
@@ -30,6 +33,65 @@ interface Row {
 
 // ---------------------------------------------------------------- Executor
 
+interface AiDecision {
+  note: string
+  actions: { kind: 'click' | 'fill' | 'select' | 'check' | 'uncheck' | 'press' | 'goto' | 'wait'; ref: number; value: string }[]
+  done: boolean
+  status: 'passed' | 'failed' | 'blocked' | 'none'
+  actual_result: string
+  error?: string
+}
+
+async function askExecutor(body: Record<string, unknown>): Promise<AiDecision> {
+  const { data, error } = await supabase.functions.invoke('aaas-exec', { body })
+  if (error) {
+    const ctx = (error as { context?: Response }).context
+    let msg = error.message
+    try { const b = ctx ? await ctx.json() : null; if (b?.error) msg = b.error } catch { /* sem corpo */ }
+    throw new Error(msg)
+  }
+  if ((data as AiDecision)?.error) throw new Error((data as AiDecision).error)
+  return data as AiDecision
+}
+
+/** Cartão "Aplicação em teste": o URL oficial que o Executor usa (guardado no pedido e no projeto) */
+function AppTarget({ req, manager, recorder, onChange }: { req: AaasRequest; manager: boolean; recorder: string | null; onChange: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const [url, setUrl] = useState(req.system_url ?? '')
+  const [saving, setSaving] = useState(false)
+  const [msg, setMsg] = useState<string | null>(null)
+  const dirty = url.trim() !== (req.system_url ?? '')
+  const save = async () => {
+    setSaving(true)
+    setMsg(null)
+    const v = url.trim() || null
+    const a = await supabase.from('aaas_requests').update({ system_url: v }).eq('id', req.id)
+    if (!a.error && req.project_id) await supabase.from('test_projects').update({ app_url: v }).eq('id', req.project_id)
+    setSaving(false)
+    setMsg(a.error?.message ?? t('aaas.exec.urlSaved'))
+    await onChange()
+  }
+  return (
+    <section className="panel app-target">
+      <h2>{t('aaas.exec.appTitle')}</h2>
+      <div className="app-target-row">
+        <input type="url" value={url} disabled={!manager} onChange={(e) => setUrl(e.target.value)} placeholder="https://" aria-label={t('aaas.systemUrl')} />
+        {manager && <button type="button" className="btn small" disabled={!dirty || saving} onClick={() => void save()}>{t('common.save')}</button>}
+        {req.system_url && <a className="btn ghost small" href={req.system_url} target="_blank" rel="noreferrer">{t('aaas.exec.openApp')} ↗</a>}
+      </div>
+      <p className="muted small">{t('aaas.exec.appHint')}</p>
+      <p className="small">
+        {recorder
+          ? supportsAi(recorder)
+            ? <span className="ok-text">✓ {t('recorder.installed', { version: recorder })}</span>
+            : <span className="error">{t('aaas.exec.updateExtension', { version: recorder })}</span>
+          : <Link to="/admin">{t('recorder.notInstalled')} · {t('recorder.install')}</Link>}
+      </p>
+      {msg && <p className="muted small">{msg}</p>}
+    </section>
+  )
+}
+
 export function ExecutionTab({ req, manager, onChange }: { req: AaasRequest; manager: boolean; onChange: () => Promise<void> }) {
   const { t } = useTranslation()
   const { org } = useOrg()
@@ -42,6 +104,8 @@ export function ExecutionTab({ req, manager, onChange }: { req: AaasRequest; man
   const [progress, setProgress] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<string | null>(null)
+  const [live, setLive] = useState<string[]>([])
+  const stopRef = useRef(false)
 
   const load = useCallback(async () => {
     if (!req.project_id) return setRows([])
@@ -68,6 +132,9 @@ export function ExecutionTab({ req, manager, onChange }: { req: AaasRequest; man
 
   const missing = projectTests.filter((x) => !rows.some((r) => r.test_id === x.id))
   const automated = rows.filter((r) => r.scripted > 0)
+  const aiReady = supportsAi(recorder) && !!req.system_url
+  const pendingAi = rows.filter((r) => r.status !== 'passed')
+  const say = (line: string) => setLive((l) => [...l.slice(-40), line])
 
   // Prepara (ou completa) o ciclo do AaaS com os testes do projeto
   const prepare = async () => {
@@ -161,8 +228,131 @@ export function ExecutionTab({ req, manager, onChange }: { req: AaasRequest; man
     }
   }
 
+  // Executor com IA: lê o ecrã pela extensão e decide as ações de cada step (os steps gravados são reexecutados tal como estão)
+  const executeAi = async (targets: Row[]) => {
+    if (!session || !req.system_url || !targets.length) return
+    setError(null)
+    setResult(null)
+    setLive([])
+    stopRef.current = false
+    const lang = (document.documentElement.lang || 'pt').startsWith('en') ? 'en' : 'pt'
+    const log = await supabase.from('aaas_agent_runs').insert({
+      org_id: org.id, request_id: req.id, agent: 'executor', action: 'execute', created_by: session.user.id,
+      instructions: t('aaas.exec.aiLogInstr', { count: targets.length }),
+    }).select('id').single()
+    const logId = log.data?.id
+    let passed = 0, failed = 0, blocked = 0, tokens = 0
+    try {
+      for (const [i, row] of targets.entries()) {
+        if (stopRef.current) break
+        setProgress(t('aaas.exec.running', { n: i + 1, total: targets.length, name: row.tests?.name ?? '' }))
+        say(`▶ ${row.tests?.name}`)
+        const open = await openSession(req.system_url, true)
+        if (!open.ok) throw new Error(open.error ?? 'extensão')
+        // Execução do teste (reutiliza a que estiver aberta)
+        const { data: openRun } = await supabase.from('test_runs').select('id').eq('cycle_test_id', row.id).is('finished_at', null).limit(1)
+        let runId = openRun?.[0]?.id as string | undefined
+        if (!runId) {
+          const s = await supabase.rpc('start_run', { p_cycle_test: row.id })
+          if (s.error) throw new Error(`${row.tests?.name}: ${s.error.message}`)
+          runId = s.data as string
+        } else await supabase.rpc('sync_run_steps', { p_run: runId })
+        const { data: test } = await supabase.from('tests').select('name, description').eq('id', row.test_id).single()
+        const { data: steps } = await supabase.from('run_steps').select('id, position, action, expected_result, automation, status').eq('run_id', runId).order('position')
+        let broken = false
+        let testOk = true
+        for (const s of steps ?? []) {
+          if (stopRef.current) break
+          if (broken) {
+            await supabase.from('run_steps').update({ status: 'blocked', actual_result: t('aaas.exec.notReached'), executed_at: new Date().toISOString() }).eq('id', s.id)
+            continue
+          }
+          say(`  ${s.position}. ${s.action}`)
+          let snap: PageSnapshot = await pageSnapshot()
+          const before = snap.screenshot
+          let status: 'passed' | 'failed' | 'blocked' = 'blocked'
+          let actual = ''
+          if (s.automation) {
+            const res = await pageAct(s.automation as Automation)
+            status = res.ok ? 'passed' : 'failed'
+            actual = res.ok ? t('run.autoOk') : (res.error ?? t('run.autoFail'))
+          } else {
+            const history: { actions: { kind: string; target: string; value: string }[]; results: { ok: boolean; error?: string }[] }[] = []
+            for (let round = 0; round < 6; round++) {
+              const d = await askExecutor({
+                request_id: req.id, lang, total_steps: steps?.length ?? 0,
+                test: { name: test?.name ?? row.tests?.name, description: test?.description ?? '' },
+                step: { position: s.position, action: s.action, expected_result: s.expected_result }, history, snapshot: snap,
+              })
+              tokens += ((d as unknown as { usage?: { input: number; output: number } }).usage?.input ?? 0) + ((d as unknown as { usage?: { input: number; output: number } }).usage?.output ?? 0)
+              if (d.note) say(`     · ${d.note}`)
+              if (d.done || !d.actions.length) {
+                status = d.status === 'passed' || d.status === 'failed' ? d.status : 'blocked'
+                actual = d.actual_result || d.note
+                break
+              }
+              const acts: { kind: string; target: string; value: string }[] = []
+              const results: { ok: boolean; error?: string }[] = []
+              for (const a of d.actions) {
+                const el = snap.elements.find((e) => e.ref === a.ref)
+                const target = el ? (el.label || el.text || el.placeholder || el.selector) : a.value
+                if (a.kind !== 'goto' && a.kind !== 'wait' && !el) {
+                  acts.push({ kind: a.kind, target: `ref ${a.ref}`, value: a.value })
+                  results.push({ ok: false, error: 'ref inexistente' })
+                  break
+                }
+                const step = a.kind === 'goto' ? { kind: 'goto' as const, value: a.value }
+                  : a.kind === 'wait' ? { kind: 'wait' as const, value: a.value }
+                  : a.kind === 'uncheck' || a.kind === 'check' ? { kind: 'check' as const, selector: el!.selector, checked: a.kind === 'check' }
+                  : { kind: a.kind, selector: el!.selector, value: a.value }
+                const r = await pageAct(step)
+                acts.push({ kind: a.kind, target, value: a.kind === 'fill' && el?.type === 'password' ? '••••' : a.value })
+                results.push(r)
+                say(`     ${r.ok ? '✓' : '✗'} ${a.kind} ${target}${a.value && a.kind !== 'click' ? ` = ${a.kind === 'fill' && el?.type === 'password' ? '••••' : a.value}` : ''}`)
+                if (!r.ok) break
+              }
+              history.push({ actions: acts, results })
+              snap = await pageSnapshot()
+              if (round === 5) actual = t('aaas.exec.tooManyRounds')
+            }
+          }
+          const after = (await pageSnapshot().catch(() => null))?.screenshot ?? snap.screenshot
+          for (const [tag, img] of [['antes', before], ['depois', after]] as const) {
+            if (img) await uploadEvidence(org.id, runId, s.id, dataUrlToFile(img, `step${s.position}-${tag}.jpg`))
+          }
+          await supabase.from('run_steps').update({ status, actual_result: actual.slice(0, 4000) || null, executed_at: new Date().toISOString() }).eq('id', s.id)
+          say(`     → ${t(`stepStatus.${status}`)}: ${actual}`)
+          if (status !== 'passed') { testOk = false; broken = true }
+        }
+        if (stopRef.current) break
+        const f = await supabase.rpc('finish_run', { p_run: runId })
+        if (f.error) say(`  ! ${f.error.message}`)
+        if (testOk) passed++
+        else if (broken) {
+          const { data: st } = await supabase.from('run_steps').select('status').eq('run_id', runId)
+          if ((st ?? []).some((x) => x.status === 'failed')) failed++
+          else blocked++
+        }
+      }
+      const summary = t('aaas.exec.aiSummary', { total: targets.length, passed, failed, blocked, tokens: tokens.toLocaleString() })
+      setResult(stopRef.current ? `${t('aaas.exec.stopped')} ${summary}` : summary)
+      if (logId) await supabase.from('aaas_agent_runs').update({ status: 'done', summary, input_tokens: tokens, finished_at: new Date().toISOString() }).eq('id', logId)
+      void supabase.functions.invoke('notify').catch(() => undefined)
+    } catch (e) {
+      const msg = String((e as Error).message ?? e)
+      setError(msg)
+      if (logId) await supabase.from('aaas_agent_runs').update({ status: 'error', error: msg.slice(0, 2000), finished_at: new Date().toISOString() }).eq('id', logId)
+    } finally {
+      await closeSession()
+      setProgress(null)
+      await onChange()
+      await load()
+    }
+  }
+
   return (
     <div className="execution">
+      <AppTarget req={req} manager={manager} recorder={recorder} onChange={onChange} />
       <p className="muted small">{t('aaas.exec.hint')}</p>
       {error && <p className="error">{error}</p>}
       {progress && <p className="info agent-running"><span className="rec-dot" /> {progress}</p>}
@@ -182,14 +372,19 @@ export function ExecutionTab({ req, manager, onChange }: { req: AaasRequest; man
             </span>
             <span className="row-actions">
               {manager && missing.length > 0 && <button type="button" className="btn ghost small" disabled={!!progress} onClick={prepare}>{t('aaas.exec.addMissing', { count: missing.length })}</button>}
+              {manager && pendingAi.length > 0 && (
+                <button type="button" className="btn primary small" disabled={!!progress || !aiReady} title={aiReady ? '' : t('aaas.exec.aiNeeds')}
+                  onClick={() => void executeAi(pendingAi)}>🤖 {t('aaas.exec.runAi', { count: pendingAi.length })}</button>
+              )}
+              {progress && <button type="button" className="btn ghost small" onClick={() => { stopRef.current = true }}>{t('aaas.exec.stop')}</button>}
               {manager && automated.length > 0 && (recorder ? (
-                <button type="button" className="btn primary small" disabled={!!progress} onClick={execute}>▶ {t('aaas.exec.run', { count: automated.length })}</button>
+                <button type="button" className="btn ghost small" disabled={!!progress} onClick={execute}>▶ {t('aaas.exec.run', { count: automated.length })}</button>
               ) : <Link className="small" to="/admin">{t('recorder.notInstalled')} · {t('recorder.install')}</Link>)}
             </span>
           </div>
           {rows.length === 0 ? <div className="placeholder">{t('aaas.exec.empty')}</div> : (
             <table className="table">
-              <thead><tr><th>{t('library.test')}</th><th>{t('aaas.exec.type')}</th><th>{t('plan.tester')}</th><th>{t('plan.status')}</th></tr></thead>
+              <thead><tr><th>{t('library.test')}</th><th>{t('aaas.exec.type')}</th><th>{t('plan.tester')}</th><th>{t('plan.status')}</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
@@ -201,12 +396,13 @@ export function ExecutionTab({ req, manager, onChange }: { req: AaasRequest; man
                     </td>
                     <td className="small">{memberLabel(byId(r.assigned_to))}</td>
                     <td><StatusBadge status={r.status} /></td>
+                    <td>{manager && <button type="button" className="link small" disabled={!!progress || !aiReady} onClick={() => void executeAi([r])}>🤖 {t('aaas.exec.runOne')}</button>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
-          {automated.length === 0 && rows.length > 0 && <p className="muted small">{t('aaas.exec.noScripts')}</p>}
+          {live.length > 0 && <pre className="exec-log">{live.join('\n')}</pre>}
         </>
       )}
     </div>
